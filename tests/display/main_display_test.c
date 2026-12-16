@@ -1,3 +1,5 @@
+/* Standalone ONLY. Owns config bits, Timer1 and main. */
+#ifndef RENDERER_HOST_TEST
 #define FCY 16000000UL
 #pragma config POSCMOD = NONE, OSCIOFNC = OFF, FCKSM = CSDCMD, FNOSC = FRCPLL
 #pragma config FWDTEN = OFF, ICS = PGx1, JTAGEN = OFF
@@ -5,15 +7,16 @@
 #include <xc.h>
 #include <stdint.h>
 #include <libpic30.h>
-#include "../../code/board/siqi_pins.h"
-#include "../../code/drivers/siqi_spi.h"
-#include "../../code/display/siqi_st7796.h"
-#include "../../code/display/renderer.h"
+#include "siqi_pins.h"
+#include "siqi_spi.h"
+#include "siqi_st7796.h"
+#endif
+#include "renderer.h"
 #define SHIP_SIZE 48
 #define BULLET_SIZE 8
 #define MAX_BULLETS RENDERER_SHOTS
 #define ROUND_SECONDS 30u
-#define FINAL_SHOT_TICK 221u /* Last hit at tick 250: timer reads 20. */
+#define FINAL_SHOT_TICK 221u
 #define TICKS_PER_SECOND 25u
 #define ROUND_TICKS (ROUND_SECONDS * TICKS_PER_SECOND)
 #define SHOT_COST 25u
@@ -28,12 +31,14 @@ typedef RendererShot Bullet;
 
 static Plane p[2];
 static Bullet b[2][MAX_BULLETS];
+static uint8_t scenario;
+#ifndef RENDERER_HOST_TEST
 static volatile uint16_t clock_ticks;
 
 void __attribute__((interrupt, no_auto_psv)) _T1Interrupt(void)
 {
     IFS0bits.T1IF = 0;
-    if (clock_ticks < ROUND_TICKS) ++clock_ticks;
+    ++clock_ticks;
 }
 
 static void Timer1_Start(void)
@@ -55,6 +60,8 @@ static void Timer1_Stop(void)
     IEC0bits.T1IE = 0;
     IFS0bits.T1IF = 0;
 }
+
+#endif
 
 static int16_t Bounce(int16_t pos, int16_t *v, int16_t lo, int16_t hi)
 {
@@ -117,7 +124,7 @@ static void AdvanceBullets(void)
             old_y = b[i][j].y;
             b[i][j].y += (i == 0u) ? -BULLET_SPEED : BULLET_SPEED;
             if (p[target].hp > 0u && HitsPlane(&b[i][j], old_y, &p[target])) {
-                --p[target].hp; // The only place where health is reduced.
+                p[target].hp -= 25u; /* starts at 100, four hits */
                 b[i][j].active = 0u;
             } else if (b[i][j].y < 25 || b[i][j].y > 450) {
                 b[i][j].active = 0u;
@@ -132,9 +139,11 @@ static void Step(uint16_t tick)
     MovePlanes(tick);
     AdvanceBullets();
     if (p[0].hp == 0u || p[1].hp == 0u) return;
-    // Scripted trigger inputs, not scripted damage.
-    if (tick == 30u || tick == 95u || tick == FINAL_SHOT_TICK) Fire(0u);
-    if (tick == 55u) Fire(1u);
+    /* One counter-shot, then four successful attacks in the win cases. */
+    if (tick == 30u || tick == 95u || tick == 155u || tick == FINAL_SHOT_TICK) {
+        if (scenario!=RENDERER_DRAW || tick==30u) Fire(scenario==RENDERER_P2_WIN);
+    }
+    if (tick == 55u && scenario!=RENDERER_DRAW) Fire(scenario!=RENDERER_P2_WIN);
     if (tick % 5u != 0u) /* 20 energy per 25 ticks */ {
         for (i = 0u; i < 2u; ++i)
             if (p[i].energy < 100u) ++p[i].energy;
@@ -149,41 +158,68 @@ static void SubmitFrame(uint16_t tick)
     for (i=0; i<2; ++i) {
         f.players[i].x = p[i].x;
         f.players[i].y = p[i].y;
-        f.players[i].hearts = p[i].hp;
+        f.players[i].hearts = p[i].hp / 25u;
         f.players[i].energy = p[i].energy;
         for (j=0; j<MAX_BULLETS; ++j) f.players[i].shots[j] = b[i][j];
     }
     f.seconds = ROUND_SECONDS - tick/TICKS_PER_SECOND;
     Renderer_DrawFrame(&f);
+    Renderer_UpdateBackground(40UL*tick);
 }
 
-static void RunRound(void)
+static void StartRound(uint8_t mode)
 {
-    unsigned i, j;
-    uint16_t tick = 0, target;
-    RendererResult result = RENDERER_DRAW;
-    p[0] = (Plane){64,350,2,-2,3u,100u};
-    p[1] = (Plane){184,70,-2,2,3u,100u};
-    for (i=0; i<2; ++i)
-        for (j=0; j<MAX_BULLETS; ++j) b[i][j].active = 0;
+    unsigned i,j;
+    scenario=mode;
+    p[0]=(Plane){64,350,2,-2,100u,100u};
+    p[1]=(Plane){184,70,-2,2,100u,100u};
+    for(i=0;i<2;++i)
+        for(j=0;j<MAX_BULLETS;++j) b[i][j]=(Bullet){0};
     Renderer_Init();
     SubmitFrame(0);
+}
+
+static RendererResult FinishRound(uint32_t now)
+{
+    RendererResult result=RENDERER_DRAW;
+    unsigned i;
+    for(i=0;i<2;++i)
+        if(!p[i].hp) Renderer_DestroyShip(i+1,p[i].x,p[i].y,now);
+    if(!p[1].hp && p[0].hp) result=RENDERER_P1_WIN;
+    if(!p[0].hp && p[1].hp) result=RENDERER_P2_WIN;
+    Renderer_ShowResult(result);
+    return result;
+}
+
+#ifndef RENDERER_HOST_TEST
+static void RunRound(uint8_t mode)
+{
+    uint16_t tick=0,target,end;
+    StartRound(mode);
     Timer1_Start();
-    while (tick < ROUND_TICKS && p[0].hp && p[1].hp) {
-        target = clock_ticks;
-        if (target == tick) continue;
-        while (tick < target && p[0].hp && p[1].hp) Step(++tick);
+    while(tick<ROUND_TICKS && p[0].hp && p[1].hp) {
+        target=clock_ticks;
+        if(target==tick) continue;
+        if(target>ROUND_TICKS) target=ROUND_TICKS;
+        while(tick<target && p[0].hp && p[1].hp) {
+            Step(++tick);
+            /* Inject a collision event to exercise spark cleanup. */
+            if(tick==15u) Renderer_SpawnSpark(160,240,40UL*tick);
+        }
         SubmitFrame(tick);
+        Renderer_UpdateEffects(40UL*tick);
+    }
+    end=clock_ticks;
+    FinishRound(40UL*end);
+    tick=end;
+    while((uint16_t)(tick-end)<85u) {
+        target=clock_ticks;
+        if(target==tick) continue;
+        tick=target;
+        Renderer_UpdateEffects(40UL*tick);
+        Renderer_UpdateResult(40UL*(tick-end));
     }
     Timer1_Stop();
-    if (!p[1].hp && p[0].hp) result = RENDERER_P1_WIN;
-    if (!p[0].hp && p[1].hp) result = RENDERER_P2_WIN;
-    Renderer_ShowResult(result);
-    /* Test-only pause. Production passes elapsed time from its own clock. */
-    for (i=0; i<3000; i+=20) {
-        Renderer_UpdateResult(i);
-        __delay_ms(20);
-    }
 }
 
 int main(void)
@@ -191,6 +227,10 @@ int main(void)
     Siqi_PinsInit();
     Siqi_SPI_Init();
     Siqi_ST7796_Init();
-    while (1) RunRound();
-    return 0;
+    while(1) {
+        RunRound(RENDERER_P1_WIN);
+        RunRound(RENDERER_P2_WIN);
+        RunRound(RENDERER_DRAW);
+    }
 }
+#endif
