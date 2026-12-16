@@ -78,6 +78,9 @@ void __attribute__((interrupt, no_auto_psv)) _T1Interrupt(void)
 void board_clock_init(void)
 {
     CLKDIVbits.RCDIV = 0;
+    /* The application configuration selects FRCPLL. Start the shared 1 ms
+     * clock after lock, using 1:1 prescaling and PR1 = 15999 at 16 MHz. */
+    while (!OSCCONbits.LOCK) { }
     T1CON = 0;
     TMR1 = 0;
     milliseconds = 0;
@@ -91,4 +94,14 @@ void board_clock_init(void)
 uint16_t board_millis(void)
 {
     return milliseconds;
+}
+
+bool board_audio_pin_init(void)
+{
+    LATBbits.LATB7 = 0;
+    TRISBbits.TRISB7 = 0;
+    __builtin_write_OSCCONL(OSCCON & (unsigned int)~0x40u);
+    RPOR3bits.RP7R = 18u;  /* OC1 on pin 16. SPI1 uses RP8 and RP9. */
+    __builtin_write_OSCCONL(OSCCON | 0x40u);
+    return RPOR3bits.RP7R == 18u;
 }

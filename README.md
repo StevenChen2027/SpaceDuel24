@@ -12,6 +12,7 @@ Read these documents before adding or changing a module.
 | --- | --- | --- |
 | [Software Architecture](docs/architecture.md) | The purpose of each directory and file, the boundaries between modules, and the categories of interfaces they provide. | Before writing code or deciding where a function belongs. |
 | [Hardware Resources](docs/resources.md) | Chip pins, peripheral assignments, timers, interrupts, and memory and timing budgets. | Before changing wiring, peripheral settings, or hardware resources. |
+| [Audio](docs/audio/README.md) | Check the signal path, wiring and game events. | Before testing sound or changing the audio circuit. |
 | [Testing](docs/testing.md) | Test steps, expected results, and the template for recording actual results. | Before integration and when preparing a pull request. |
 
 Public function declarations belong in the corresponding `.h` files. Document parameter ranges, units, return values, and event behavior next to those declarations.
@@ -32,7 +33,7 @@ All paths below are relative to the repository root.
 | `code/board/` | Pin definitions, clock, PPS, configuration bits, and shared time base |
 | `SpaceDuel24.X/` | MPLAB X project and shared build settings |
 | `docs/` | Architecture, resource assignments, and test records |
-| `hardware/` | Schematics, wiring diagrams, and hardware notes when added |
+| `tests/` | Standalone display and joystick checks |
 
 Open the repository root in VS Code. Open `SpaceDuel24.X/` in MPLAB X.
 
@@ -54,9 +55,11 @@ All setup guides, team policies, and environment documentation are hosted direct
 2. Install XC16 v2.10 and Microchip PIC24F-GA-GB_DFP v1.11.479, which are selected by the current project.
 3. Open the repository root in VS Code.
 4. In MPLAB X, use **File → Open Project** and select `SpaceDuel24.X/`.
-5. Implement the required modules, then use **Clean and Build**.
+5. Use **Clean and Build** with the default configuration. The integrated target uses XC16 `-O1`.
 6. For hardware testing, select the connected programmer and use **Make and Program Device**.
 
-The current repository contains empty C source placeholders. The shared project selects Simulator. Hardware behavior and a complete firmware build still need implementation and testing.
+The application starts a 30-second match once both joysticks finish centering. Keep both sticks neutral at startup. P1 plays from the bottom and P2 from the top. Each debounced press requests one shot. The left blue bar shows energy and the right red bar shows HP. A timeout or simultaneous elimination produces PEACE. After the result, release both fire buttons and press them together after one second to start the next match.
+
+The game uses the ST7796 display and the audio library at 100% master, 100% music and 50% effects. The input demo and the display and joystick tests stay outside the game target. The shared project selects Simulator. See [integration checks](docs/testing.md#integrated-game-build-2026-12-16) for the boundary between host testing and board validation.
 
 When adding or moving a source file, update the MPLAB project using relative paths. Commit the source and shared project configuration together.

@@ -1,13 +1,13 @@
 # Testing
 
 > Current input validation: [2026-12-01 record](test-results/input-alignment-2026-12-01.md).
-> Software/mock results and physical checks are recorded separately. Test mains stay local.
+> Software/mock results and physical checks are recorded separately. Standalone test programs are excluded from the game target.
 
 Use this document to define repeatable tests and record their results.
 
 Run module tests first, then test the modules together. Use the same test ID when repeating a test after a fix.
 
-The test list below is planned coverage. All actual results remain `Not run` until tested.
+The test list below describes planned coverage. Recorded results follow the checklist.
 
 ## 1. Test rules
 
@@ -207,4 +207,22 @@ unchanged. Physical checks remain Not run, not inferred from software passes.
 
 - Host GCC C99 with warnings as errors, local test main. Passed four-shot energy limit, both winners (GAME-06), projectile cancellation, spark expiry and unequal-HP timeout across tick wrap (GAME-07). Partial coverage for GAME-02 and GAME-05.
 - XC16 build blocked by Windows DLL relocation error. PIC24, joystick integration, actual time accuracy, rendering and sound: Not run.
-- Keep the scripted test main separate. The application waits for both sticks to calibrate and plays one round per reset. Inspect match in the debugger.
+- The original game-only branch ran one round per reset. The integrated build below adds a rematch gesture.
+
+## Integrated game build 2026-12-16
+
+The integration uses the game loop at `fdf5bee`, display at `8b7070b` and audio based on `f82b5c2` with the 100/100/50 mix. The game branch already includes the joystick code from `main`.
+
+| Check | Result |
+| --- | --- |
+| Firmware | XC16 2.10 and PIC24F-GA-GB_DFP 1.11.479 built all 12 C files at `-O1` and generated a HEX file. The link used 16,692 bytes of program memory and 870 bytes of static RAM. Stack peak remains unmeasured. |
+| Game loop | Two simulated rounds covered simultaneous shots, timer wrap, timeout, restart and held-button suppression. The longest polling gap was 5 ms with a simulated cost of 4 µs per pixel, 32 µs per window and 15 µs per clock read. |
+| Display | Pixel comparisons passed for 1,000 sprite movements and 314 frames, including 53 full redraw comparisons. Tests covered both winners, a draw, overlapping shots and sparks, and restart. |
+| Audio | The host run produced audio during play, reached silence after the timeout cue and restarted music on the next round. |
+| Hardware | Pending. These checks do not measure the physical board, screen, controls or speakers. |
+
+### Board acceptance
+
+1. Center both sticks at startup. Check each player's direction, fire button, energy and HP.
+2. Run a round with movement and sound. Measure the 1 ms clock, polling gaps, frame time and Timer3 timing against the 80 µs sample interval. Follow the [audio bench checks](audio/integration.md#bench-checks).
+3. Check a knockout and a timeout. Release both buttons, then press both after one second. Confirm that HP, energy, projectiles, countdown and music reset without a carried-over shot. Repeat for ten rounds.

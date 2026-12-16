@@ -1,67 +1,161 @@
-/* SpaceDuel24 foreground loop. Input and match logic only.
- * Requires FRCPLL configuration. Display and audio integration is pending.
+/* SpaceDuel24 foreground loop. Match events drive the audio library.
+ * Timer3 advances playback independently of polling and display work.
  * Developed with OpenAI Codex assistance. */
 #include "game.h"
 #include "../board/board.h"
+#include <string.h>
+#include "view.h"
+#include "../board/siqi_pins.h"
+#include "../drivers/siqi_spi.h"
+#include "../display/siqi_st7796.h"
+#include "../display/renderer.h"
+#include "../audio/audio.h"
 
 static JoystickState sticks;
 static JoystickConfig config;
 static JoystickPlayerInput sample[2];
 static Input input[2];
 Game match;
+static bool sound_ready;
+
+/* Call from both update paths, including the ADC recovery path. A match
+ * can end on either path, and the loop skips all later updates after that. */
+static void advance_match(uint16_t now)
+{
+    unsigned shot0 = match.accepted[0], shot1 = match.accepted[1];
+    unsigned hit0 = match.hits[0], hit1 = match.hits[1];
+    unsigned clashes = match.clashes;
+    uint16_t seconds = match.seconds;
+
+    if (match.result != PLAY) return;
+    game_update(&match, now, input);
+    if (!sound_ready) return;
+
+    /* A terminal cue takes precedence over all other events in this step.
+     * PEACE includes both timeout and simultaneous elimination. */
+    if (match.result != PLAY) {
+        audio_reset();
+        if (match.seconds == 0u)
+            (void)audio_play_effect(AUDIO_TIMEOUT);
+        else if (match.result == PEACE)
+            (void)audio_play_effect(AUDIO_EXPLOSION);
+        else
+            (void)audio_play_effect(AUDIO_VICTORY);
+        return;
+    }
+
+    /* Up to two effects can overlap. Merge simultaneous impacts into one
+     * short cue. The mixer can reject low-priority shots. Never queue retries. */
+    if (match.hits[0] != hit0 || match.hits[1] != hit1 || match.clashes != clashes)
+        (void)audio_play_effect(AUDIO_HIT);
+    if (match.seconds != seconds && match.seconds >= 1u && match.seconds <= 3u)
+        (void)audio_play_effect(AUDIO_COUNTDOWN);
+
+    /* Only accepted shots count. A pending press may persist across several
+     * 5 ms polls or be rejected by the energy limit on the next 20 ms step. */
+    if (match.accepted[0] != shot0) (void)audio_play_effect(AUDIO_SHOT_P1);
+    if (match.accepted[1] != shot1) (void)audio_play_effect(AUDIO_SHOT_P2);
+}
+
+/* Only the outer loop changes presentation states. During a long frame,
+ * the LCD can ask for this same foreground input and game service. */
+static uint16_t lastPoll, result_since;
+static bool initialized, playing, result_shown;
+static bool rematch_armed, start_requested;
+
+static bool read_players(uint16_t now)
+{
+    if (!initialized) {
+        initialized = board_inputs_init(&sticks, &config, BOARD_FCY_HZ, now);
+        return false;
+    }
+    if (!board_inputs_poll(&sticks, now) ||
+        !joystick_get_player(&sticks, JOYSTICK_PLAYER_1, &sample[0]) ||
+        !joystick_get_player(&sticks, JOYSTICK_PLAYER_2, &sample[1]) ||
+        sample[0].calibrationFailed || sample[1].calibrationFailed) {
+        initialized = false;
+        return false;
+    }
+    return sample[0].ready && sample[1].ready;
+}
+
+static void service_game(void)
+{
+    uint16_t i, now = board_millis();
+    if ((uint16_t)(now - lastPoll) < BOARD_INPUT_POLL_MS)
+        return;
+    lastPoll = now;
+
+    if (!read_players(now)) {
+        /* An ADC failure must not keep the previous direction active. */
+        memset(input, 0, sizeof input);
+        rematch_armed = false;
+        start_requested = false;
+    } else if (!playing) {
+        start_requested = true;
+    } else if (match.result == PLAY) {
+        for (i = 0; i < 2; i++) {
+            input[i].x = sample[i].moveX;
+            input[i].y = sample[i].moveY;
+            if (!input[i].fire)
+                input[i].fire = joystick_take_fire(&sticks, i);
+        }
+    } else if (result_shown) {
+        /* Release both buttons after the result, then press them together.
+         * A press carried over from the final exchange cannot restart play. */
+        if (!sample[0].fireDown && !sample[1].fireDown) rematch_armed = true;
+        if (rematch_armed && sample[0].fireDown && sample[1].fireDown &&
+            (uint16_t)(now-result_since) >= 1000u) start_requested = true;
+    }
+    /* Keep advancing the clock and active shots during calibration. */
+    if (playing && match.result == PLAY)
+        advance_match(now);
+}
+
+static void begin_round(void)
+{
+    /* Clear the previous result before starting the next 30-second clock.
+     * No rendering callback should turn a held restart key into a shot. */
+    view_begin();
+    if (!start_requested) {
+        /* Input was lost while clearing the LCD. Recalibrate first. */
+        playing = false;
+        return;
+    }
+    start_requested = rematch_armed = result_shown = false;
+    (void)joystick_reset_fire(&sticks, JOYSTICK_PLAYER_1);
+    (void)joystick_reset_fire(&sticks, JOYSTICK_PLAYER_2);
+    memset(input, 0, sizeof input);
+    game_init(&match, board_millis());
+    playing = true;
+    if (sound_ready) {
+        /* Keep both effect channels free for simultaneous opening shots. */
+        audio_reset();
+        audio_start_music(AUDIO_TRACK_BATTLE);
+    }
+}
 
 int main(void)
 {
-    uint16_t now, lastPoll, i;
-    bool initialized = false;
-    bool playing = false;
-
     board_clock_init();
+    Siqi_PinsInit();
+    Siqi_SPI_Init();
+    Siqi_ST7796_Init();
+    Renderer_Init();
+
+    /* Audio owns T2, T3 and OC1. A pin mapping failure leaves gameplay
+     * available. The joystick ADC is initialized after digital pin setup. */
+    sound_ready = board_audio_pin_init() && audio_init(BOARD_FCY_HZ);
     joystick_default_config(&config);
     lastPoll = board_millis();
+    Siqi_ST7796_SetService(service_game);
 
     while (1) {
-        now = board_millis();
-        if ((uint16_t)(now - lastPoll) < BOARD_INPUT_POLL_MS)
-            continue;
-        lastPoll = now;
-
-        if (playing && match.result != PLAY) continue;
-        if (!initialized) {
-            initialized = board_inputs_init(&sticks, &config, BOARD_FCY_HZ, now);
-            if (playing) game_update(&match, now, input);
-            continue;
+        service_game();
+        if (start_requested) begin_round();
+        if (playing && view_tick(&match, board_millis()) && !result_shown) {
+            result_since = board_millis();
+            result_shown = true;
         }
-
-        if (!board_inputs_poll(&sticks, now) ||
-            !joystick_get_player(&sticks, 0, &sample[0]) ||
-            !joystick_get_player(&sticks, 1, &sample[1])) {
-            /* An ADC failure must not keep the previous direction active. */
-            initialized = false;
-            for (i = 0; i < 2; i++) {
-                input[i].x = input[i].y = 0;
-                input[i].fire = false;
-            }
-        } else if (sample[0].calibrationFailed || sample[1].calibrationFailed) {
-            initialized = false;
-        } else if (sample[0].ready && sample[1].ready) {
-            if (!playing) {
-                joystick_reset_fire(&sticks, 0);
-                joystick_reset_fire(&sticks, 1);
-                game_init(&match, now);
-                playing = true;
-                continue;
-            }
-
-            for (i = 0; i < 2; i++) {
-                input[i].x = sample[i].moveX;
-                input[i].y = sample[i].moveY;
-                if (!input[i].fire)
-                    input[i].fire = joystick_take_fire(&sticks, i);
-            }
-        }
-
-        if (playing)
-            game_update(&match, now, input);
     }
 }

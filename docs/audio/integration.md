@@ -1,39 +1,65 @@
-# Audio integration and bench notes
+# Space Duel 24 audio integration
 
-## Proposed resource change
-Main's resources.md reserves RB7/RP7 (pin 16), OC1 and Timer2 for audio. PR #3 uses RA0/RA1/RB2/RB3/RB4/RA4 and ADC1, not audio resources. PR #2 retains OC1/Timer2 ownership. Request team agreement to reserve Timer3 (previously spare), enable its interrupt at priority 3 (below Timer1 priority 4), and change Timer2 to fixed carrier. Timer1 (shared 1 ms), ADC1 and SPI1 remain unchanged. Add the proposed changes to resources.md after team agreement. Board owns clock, GPIO and PPS. Avoid editing board.c independently of PR #3.
+[Audio overview](README.md) · [Public API](../../code/audio/audio.h)
 
-At FCY=16 MHz, T2 prescaler 1:1, PR2=255 gives 62.5 kHz PWM. T3 prescaler 1:1, PR3=1279 gives 12.5 kHz sample rate, 80 us budget. OC1RS is updated once per sample. Silence is code 128 (50% duty). Four voices: looping melody and harmony, plus two independently allocated effects. Higher priority steals lower; ties replace voice 1 if both priorities equal. No queue. Music does not stop during an effect. A fixed test tone uses an effect voice at highest priority. No external storage. Check const placement and map file; standalone static data measured at 120 bytes in the prior XC16 build. Runtime stack and ISR cost must be measured. If T3IF is already set again on ISR exit, the sampling deadline has been missed. To measure ISR runtime, temporarily toggle a team-approved spare pin at entry/exit using LAT; remove instrumentation for final integration.
+## Board setup
 
-## Existing analog circuit (user wired; earlier three-tone test produced sound)
-The user reports audible output from the prior three-tone program, with an abnormal-sounding first tone. The exact speaker response and rated power are not verified. No hardware change is required for this test.
+Compile [audio.c](../../code/audio/audio.c) once and include [audio.h](../../code/audio/audio.h). The board sets the instruction clock to 16 MHz, configures RB7 as a digital output and maps OC1 to RP7 before calling `audio_init(16000000UL)`. Continue silently if initialization fails.
 
-```
-RB7 -- R1 5.1k --+-- C2 1uF -- R2 100k --+-- LM386 pin 3
-                 |                       |
-               C1 10nF                  R3 2.2k
-                 |                       |
-                GND                     GND
-LM386 pin 2,4 -> GND; pin 6 -> USB 5V; pins 1,7,8 open
-Pin 5 -> C3 +220uF- -> speaker +; speaker - -> GND
-Pin 5 -> R4 10 ohm -> C4 (100nF + 100nF in series) -> GND
-Pin 6 -> C5 100nF and C6 10uF in parallel -> GND
-PIC24 3.3V and LM386 5V remain separate; grounds are common.
-```
-The first-order input RC filter has an unloaded corner of about 3.1 kHz. The speaker response is not measured; game effects emphasize midrange and higher frequencies. Keep the initial volume moderate; overlapping voices can saturate the digital mixer at high settings; master/group gain is applied before final clipping. Increase volume gradually and check for analog clipping or speaker overload. References: https://www.ti.com/lit/ds/symlink/lm386.pdf ; https://ww1.microchip.com/downloads/en/DeviceDoc/39881e.pdf ; https://ww1.microchip.com/downloads/en/DeviceDoc/39704a.pdf .
+| Resource | Role |
+| --- | --- |
+| Timer2 and OC1 | 62.5 kHz PWM on RB7, pin 16. Prescaler 1:1, PR2 = 255. |
+| Timer3 | 12.5 kHz sample interrupt, priority 3. Prescaler 1:1, PR3 = 1279. |
+| Timer1, ADC1 and SPI1 | Reserved for the board clock, controls and display. |
 
-## Public API
-All calls foreground-only. Initialize before other calls. No API allocates memory or waits for playback. Each call changing playback briefly masks the Timer3 interrupt. `audio_init(hz)` starts carrier and sampler, returns false unless hz=16000000; actual clock must be measured. `audio_reset()` clears music/effects, preserves volume/mute. `audio_start_music(track)` starts from beginning, ignores unknown track. `audio_stop_music()` stops music only. `audio_play_effect(effect)` returns true when allocated, false for invalid/rejected events. `audio_play_tone(hz,ms)` accepts 100..3000 Hz, 1..5000 ms, returns allocation success. `audio_set_master_volume`, `audio_set_music_volume`, `audio_set_effect_volume` take 0..100 percent, clamp >100. `audio_set_mute(bool)` keeps time advancing. `audio_is_playing()` reports active voices even if muted. The former no-op `audio_update(now_ms)` is removed; sampling is interrupt-driven.
+The integrated game calls `board_audio_pin_init()` before `audio_init(BOARD_FCY_HZ)`. The standalone driver leaves the clock and pin mapping to its caller. A successful call checks the supplied clock value. The driver cannot measure the actual clock.
 
-Basic: after board init, `audio_init(16000000UL); audio_play_tone(440,1000);`.
-Advanced: after successful board and audio init, `audio_set_master_volume(AUDIO_DEFAULT_MASTER_VOLUME); audio_set_music_volume(AUDIO_DEFAULT_MUSIC_VOLUME); audio_set_effect_volume(AUDIO_DEFAULT_EFFECT_VOLUME); audio_start_music(AUDIO_TRACK_BATTLE);` call `audio_play_effect(AUDIO_SHOT_P1)` or other enums once per accepted game event. On timeout or victory, stop music, request appropriate effect once. On new match call reset, then start music. No required delay or periodic foreground call. See examples/audio/audio_demo.c for full event sequence (sample-indexed demo-only scheduling). Game events and audio enum remain separate; adapt them in main.c, not audio.c.
+## Game events
 
-## Test checklist
-- AUDIO-01: scope PWM carrier; after RC filter measure 440, 880 and 1320 Hz, each 500 ms. Suggested initial tolerance ±2%, subject to clock accuracy. Compare silence and audio envelope.
-- AUDIO-02: with full game, music and shots must not stall joystick or render. Measure sample ISR worst-case with all voices active, target comfortably below 80 us (prefer <40 us). Check Timer1 tick accuracy; inspect missed samples.
-- AUDIO-03: two shots overlap, music continues; high priority events displace low; low events rejected when both effects have higher priority.
-- AUDIO-04: restart clears previous voices and restarts music at first note.
-- MEM-01: inspect XC16 map, static data and runtime stack. Verify constants and PSV context. Host tests do not establish target RAM use.
-- INT-01: full-game integration with both players, display, and audio.
+Use the public API from the foreground. Each call returns immediately. Timer3 writes one duty value to OC1RS every 80 µs. Silence is 128. The two effect slots use priority replacement. A rejected request can be dropped.
 
-Current local validation: host tests PASS; XC16 2.10 O1 library compile and standalone link PASS (120 bytes static data, 3216 bytes program in the standalone build). The 90/90/50 demo was programmed and verified on the PIC24FJ64GA002 using MPLAB SNAP. Audible output, ISR timing, runtime stack peak and full-game behavior still require bench checks. See README.md for the host test and standalone build commands.
+| Event | Audio action |
+| --- | --- |
+| Round begins | Call `audio_reset()`, then `audio_start_music(AUDIO_TRACK_BATTLE)`. Leave both effect slots free for opening shots. |
+| Accepted shot | Play `AUDIO_SHOT_P1` or `AUDIO_SHOT_P2` once. |
+| Hit or projectile clash | Play one `AUDIO_HIT` per update. |
+| Timer reaches 3, 2 or 1 | Play `AUDIO_COUNTDOWN`. |
+| Round ends | Reset playback. Play `AUDIO_TIMEOUT`, `AUDIO_EXPLOSION` for a double knockout, or `AUDIO_VICTORY` for a winner. |
+
+Pass effect IDs to `audio_play_effect()` once per event. A round-ending cue takes precedence over hits, countdown ticks and shots. The game checks the accepted shot counters so that holding a button cannot retrigger a sound on every poll.
+
+When both effect slots are busy, an equal or higher priority request replaces the lowest priority effect. A tie between slots selects the first. The API returns `false` for a rejected request. Drop it without retrying.
+
+| Priority | Effects |
+| ---: | --- |
+| 4 | Timeout, victory, test tone |
+| 3 | Explosion, start |
+| 2 | Hit, countdown |
+| 1 | Player 1 and player 2 shots |
+
+## Playback levels
+
+Initialization sets master and music to 100% and effects to 50%. Reset preserves these settings and the mute state. Muting leaves the playback clocks running.
+
+When both players fire together, music gain falls from 250/128 to 104/128 over 37 sample periods (2.96 ms). It returns over 146 periods (11.68 ms) once the second shot ends. The limiter compresses only the part of a peak beyond ±100 signed counts. Silence stays at code 128.
+
+## Physical wiring
+
+| Connection | Components |
+| --- | --- |
+| RB7 to LM386 pin 3 | 5.1 kΩ series, 10 nF to ground, 1 µF series, then two 100 kΩ resistors in parallel. Connect 2.2 kΩ from pin 3 to ground. |
+| Supply | Connect pin 6 to 5 V. Bypass to ground with 100 nF and 10 µF in parallel. Keep the PIC24 on 3.3 V. |
+| Ground and gain | Connect pins 2 and 4 to common ground. Leave pins 1, 7 and 8 open. |
+| Output | Connect pin 5 to the positive lead of 220 µF. Connect the other lead to both speaker positives. Ground both speaker negatives. |
+| Output network | From pin 5, connect 10 Ω and two 100 nF capacitors in series to ground. |
+
+See the [schematic](media/circuit-schematic.png) for the modeled connections. The two identical 8 Ω speakers give a nominal 4 Ω load. The model uses a 1 GΩ resistor at the capacitor midpoint for a DC reference. Omit this resistor and the simulated PWM source on the board.
+
+## Bench checks
+
+The following checks are pending on the integrated board.
+
+1. Confirm a 62.5 kHz carrier on RB7 and 50% duty at idle.
+2. Play both shots during music. Check that the melody continues and recovers after the second shot.
+3. Measure Timer3 execution with input and display updates active. The 80 µs interval is the available time per sample.
+4. Check the 5 V rail, speaker waveform, distortion and amplifier temperature during the loudest passage. The simplified LM386 model cannot establish acoustic loudness or thermal margin.

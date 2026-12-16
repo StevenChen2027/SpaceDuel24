@@ -56,8 +56,8 @@ The device provides 8 KB SRAM, five 16-bit timers, five output compare channels,
 
 | Resource | Project use | Configuration location | Status |
 | --- | --- | --- | --- |
-| ADC1 | Sample the four joystick axes | `code/drivers/adc.c` | Proposed |
-| SPI1 | TFT communication | `code/drivers/spi.c` | Current code, planned extraction |
+| ADC1 | Sample the four joystick axes | `code/drivers/adc.c` | Integrated |
+| SPI1 | TFT communication | `code/drivers/siqi_spi.c` | Integrated |
 | SPI2 | Spare | TBD if used | Unassigned |
 | UART1 | Optional serial debug output | Add `code/drivers/uart.c/.h` if needed | Proposed reserve |
 | UART2 | Spare | TBD if used | Unassigned |
@@ -67,7 +67,7 @@ The device provides 8 KB SRAM, five 16-bit timers, five output compare channels,
 | IC1–IC5 | Spare | TBD if used | Unassigned |
 | External / change notification interrupts | Buttons will initially use polling | TBD if needed | Unassigned |
 
-The proposed fire buttons use active-low inputs with pull-ups. Confirm the wiring and pull-up method before implementation.
+Both active-low fire buttons require external pull-ups on RB4 and RA4. Leave the secondary oscillator disabled.
 
 Keep pin and channel names in `code/board/pinmap.h`.
 
@@ -75,21 +75,21 @@ Keep pin and channel names in `code/board/pinmap.h`.
 
 | Setting | Agreement | Location |
 | --- | --- | --- |
-| Instruction frequency, `FCY` | Confirm the actual team clock; the display assumption of 16 MHz is not a clock configuration. Input ADC supports 1..16 MHz. | Team board startup; pass actual FCY to `board_inputs_init()` |
+| Instruction frequency, `FCY` | FRCPLL, nominal FCY of 16 MHz. Verify the actual frequency on the board. | Team board startup; pass actual FCY to `board_inputs_init()` |
 | Oscillator setup | Configure once during startup | `code/board/board.c` and configuration bits |
 | Analog and digital pin modes | Configure from the agreed pin map | `code/board/board.c` |
-| PPS mapping | Configure all selected peripheral routes together | `code/board/board.c` |
+| PPS mapping | RP8/RP9 for SPI1, then RP7 for OC1 with IOL1WAY disabled | `code/board/siqi_pins.c` and `code/board/board.c` |
 | PIC configuration pragmas | Define once | `code/board/config_bits.c` |
 | Debug channel | Proposed PGx1 | `code/board/config_bits.c` and programming connection |
 | JTAG | Disable when using the current TFT pin allocation | `code/board/config_bits.c` |
 
 When `FCY` changes, recalculate timer periods, SPI speed, PWM settings, and software delays.
 
-The supplied `Display_Init()` writes `AD1PCFG = 0xFFFF`. Move analog and digital pin setup into board initialization during integration so screen startup preserves the joystick analog inputs.
+`Siqi_PinsInit()` changes only AN12 in the analog selection register. Keep AN0, AN1, AN4 and AN5 available to the joystick adapter.
 
 ## 4. Timer allocation
 
-The following allocation is proposed.
+The integrated firmware uses the following allocation.
 
 | Timer | Use | Setup location | Interrupt |
 | --- | --- | --- | --- |
@@ -103,15 +103,15 @@ The game countdown and joystick debounce use the shared Timer1 timestamp. Audio 
 
 At `FCY = 16 MHz`, Timer2 and Timer3 use 1:1 prescalers with `PR2 = 255` and `PR3 = 1279`. Audio updates the OC1 duty cycle once per sample. Reserve Timer2, Timer3, and OC1 for audio. During board initialization, configure RB7 as an output and map OC1 to RP7 before calling `audio_init()`.
 
-The app branch uses Timer1 at priority 4 with a wrapping 16-bit millisecond counter. Confirm FRCPLL configuration before hardware testing. At the assumed `FCY = 16 MHz`, the setup is:
+Timer1 runs at priority 4 and advances a wrapping 16-bit millisecond counter. The divider below assumes FCY of 16 MHz.
 
 ```text
-Prescaler = 1:8
+Prescaler = 1:1
 Tick rate = 1,000 Hz
-PR1 = 16,000,000 / 8 / 1,000 - 1 = 1,999
+PR1 = 16,000,000 / 1,000 - 1 = 15,999
 ```
 
-This is a proposed setup. Check its timing on hardware.
+Check this timing on hardware.
 
 If a 32-bit timer pair is needed later, reserve both timers before configuring the pair.
 
@@ -121,7 +121,7 @@ If a 32-bit timer pair is needed later, reserve both timers before configuring t
 | --- | --- | --- | --- |
 | Timer1 | Advance the shared timestamp | `code/board/board.c` | 4 |
 | ADC1 | Polling initially | `code/drivers/adc.c` | Disabled |
-| SPI1 | Polling initially | `code/drivers/spi.c` | Disabled |
+| SPI1 | Polling initially | `code/drivers/siqi_spi.c` | Disabled |
 | Timer2 / OC1 | Hardware PWM | `code/audio/audio.c` | Disabled |
 | Timer3 | Mix one sample and update OC1 duty cycle | `code/audio/audio.c` | 3 |
 | UART1 RX/TX | Decide if serial logging is added | Future UART driver | TBD |
@@ -190,8 +190,8 @@ These are initial targets to check on hardware.
 | Operation | Proposed target |
 | --- | --- |
 | Sample and process both joysticks | Every 5 ms using the shared timestamp (`BOARD_INPUT_POLL_MS`); measure on hardware |
-| Update game state | Every 10 ms using elapsed time |
-| Refresh moving graphics | About 20 frames/s initially |
+| Update game state | 20 ms logic steps using elapsed time |
+| Refresh moving graphics | 40 ms target between frames, subject to LCD throughput |
 | Update displayed countdown | When the displayed second changes |
 | Advance audio playback | Every 80 µs via the Timer3 interrupt |
 | Continuous work between input/game checks | Aim for 5 ms or less |

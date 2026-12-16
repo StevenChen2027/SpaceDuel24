@@ -33,4 +33,7 @@ bool board_inputs_poll(JoystickState *state, uint16_t nowMs);
 void board_clock_init(void);
 uint16_t board_millis(void);
 
+/* Route OC1 to RB7/RP7 before audio_init. Preserve the other PPS outputs. */
+bool board_audio_pin_init(void);
+
 #endif

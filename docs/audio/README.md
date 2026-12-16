@@ -1,40 +1,19 @@
-# SpaceDuel24 audio
+# Space Duel 24 audio
 
-The PIC24 audio driver mixes looping music and two concurrent effects. Timer3 updates the mixer at 12.5 kHz. Timer2 and OC1 drive 62.5 kHz PWM on RB7/RP7. Master, music and effect defaults are **90%, 90%, and 50%**.
+The PIC24 plays melody, bass and two sound effects through one PWM output. The game requests a sound once per event and continues immediately. Timer3 advances all four voices every 80 µs.
 
-## Try the demo
+[Integration and wiring](integration.md) · [Public API](../../code/audio/audio.h) · [Mixer](../../code/audio/audio.c)
 
-- [Digital WAV](media/Digital_Demo.wav) from the C mixer, with fixed playback gain of 0.70.
-- [Simulated analog WAV](media/Analog_Demo.wav) from the modeled 8 ohm load, at 1 V per full scale.
+## Signal path
 
-![Digital and simulated analog comparison](media/01_showcase_comparison.png)
+![Foreground calls feed the four-voice mixer, Timer2 and OC1, then the filter and amplifier.](media/00_audio_flow.png)
 
-Both WAVs cover the same 9.5-second sequence. The analog export uses a simplified LM386 approximation and is useful for comparing waveforms and hearing the sequence through the modeled circuit. Speaker acoustics, physical clipping, and supply current require bench measurements.
+The defaults are **100% master, 100% music and 50% effects**. While an effect plays, the music gain falls from 1.95× to 0.81× in about 3 ms. It recovers over about 12 ms after the last effect ends. A soft limiter compresses peaks beyond 100 counts on either side of the PWM midpoint.
 
-See [integration.md](integration.md) for the API, hardware wiring and bench checks. The editable [LTspice schematic](../../hardware/audio/ltspice/Audio_Simulation.asc) shows the filter, amplifier and speaker load.
+## Circuit
 
-![LTspice audio simulation schematic](media/circuit-schematic.png)
+Two 100 kΩ resistors in parallel give 50 kΩ. The two identical 8 Ω speakers in parallel present a nominal 4 Ω load. Follow the [wiring guide](integration.md#physical-wiring) for the ground connections and parts used only in the model.
 
-The PWM stimulus, 8 ohm speaker equivalent and RLEAK are simulation elements. Use the wiring notes for the physical circuit.
+![LM386 circuit with pins 2 and 4 grounded, a 50 kΩ input resistance and two parallel 8 Ω loads.](media/circuit-schematic.png)
 
-## Test and regenerate
-
-Build `examples/audio/audio_demo.c` alone in a PIC24FJ64GA002 XC16 project using `-O1`. It initializes its own clock and PPS and has its own main.
-
-For a host test, from the repository root in PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force ../local-audio/build | Out-Null
-gcc -std=c99 -O2 -Wall -Wextra -Werror -DAUDIO_HOST_TEST code/audio/audio.c tests/audio/test.c -o ../local-audio/build/audio-test.exe
-../local-audio/build/audio-test.exe
-```
-
-With GCC, Python and LTspice installed:
-
-```powershell
-python -m venv ../local-audio/.venv
-../local-audio/.venv/Scripts/python.exe -m pip install -r tools/audio/requirements.txt
-./tools/audio/Run_Audio.ps1
-```
-
-The one-command run generates the showcase from the C mixer, simulates the average PWM duty across the sequence and runs a short switching simulation. Intermediate files go to `../local-audio/runs/averaged`. Report export writes two WAVs and five figures to `../Report`. For digital-only preview use `run_audio.py --digital-only` with the same Python environment.
+The [audio development branch](https://github.com/humgzan/SpaceDuel24/tree/xu/audio) contains the standalone demo, tests, LTspice files and audio samples. Check its volume settings before comparing it with the game.
