@@ -103,7 +103,7 @@ The game countdown and joystick debounce use the shared Timer1 timestamp. Audio 
 
 At `FCY = 16 MHz`, Timer2 and Timer3 use 1:1 prescalers with `PR2 = 255` and `PR3 = 1279`. Audio updates the OC1 duty cycle once per sample. Reserve Timer2, Timer3, and OC1 for audio. During board initialization, configure RB7 as an output and map OC1 to RP7 before calling `audio_init()`.
 
-For a confirmed `FCY = 16 MHz`, one possible Timer1 setup is:
+The app branch uses Timer1 at priority 4 with a wrapping 16-bit millisecond counter. Confirm FRCPLL configuration before hardware testing. At the assumed `FCY = 16 MHz`, the setup is:
 
 ```text
 Prescaler = 1:8

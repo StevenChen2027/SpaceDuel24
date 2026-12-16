@@ -65,3 +65,30 @@ bool board_inputs_poll(JoystickState *state, uint16_t nowMs)
     }
     return joystick_update(state, raw, nowMs);
 }
+
+/* Shared application tick. Keep ADC and game work in the foreground. */
+static volatile uint16_t milliseconds;
+
+void __attribute__((interrupt, no_auto_psv)) _T1Interrupt(void)
+{
+    _T1IF = 0;
+    milliseconds++;
+}
+
+void board_clock_init(void)
+{
+    CLKDIVbits.RCDIV = 0;
+    T1CON = 0;
+    TMR1 = 0;
+    milliseconds = 0;
+    PR1 = BOARD_FCY_HZ / 1000UL - 1;
+    _T1IP = 4;
+    _T1IF = 0;
+    _T1IE = 1;
+    T1CONbits.TON = 1;
+}
+
+uint16_t board_millis(void)
+{
+    return milliseconds;
+}

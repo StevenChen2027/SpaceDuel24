@@ -27,4 +27,10 @@ bool board_inputs_init(JoystickState *state, const JoystickConfig *config,
 // software state is unchanged. Restore shared board settings before retrying.
 bool board_inputs_poll(JoystickState *state, uint16_t nowMs);
 
+/* Start Timer1 at 1 ms with FRCPLL selected by configuration bits.
+ * Read the wrapping 16-bit timestamp with unsigned subtraction. */
+#define BOARD_FCY_HZ 16000000UL
+void board_clock_init(void);
+uint16_t board_millis(void);
+
 #endif

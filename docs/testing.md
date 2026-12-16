@@ -114,7 +114,7 @@ Use injected samples for repeatable logic tests when possible. Repeat the releva
 | GAME-04 | Fill the projectile pool and fire again | The documented full-pool behavior occurs without writing outside the pool |
 | GAME-05 | Move a projectile into and past a target | Hits and misses follow the collision rule |
 | GAME-06 | Remove a player's remaining health | The correct win/loss result occurs and the match ends once |
-| GAME-07 | Let the 60-second countdown finish | The documented timeout result occurs |
+| GAME-07 | Let the 30-second countdown finish | The documented timeout result occurs |
 | GAME-08 | Restart after a finished match | No stale bullets, results, or input events carry into the new match |
 
 Test the game with known inputs and time values before depending on the screen.
@@ -138,7 +138,7 @@ Test the game with known inputs and time values before depending on the screen.
 | ID | Test | Expected result |
 | --- | --- | --- |
 | INT-01 | Move and fire with both players while music plays | Inputs, graphics, collisions, and audio work together |
-| INT-02 | Run a full 60-second match | Countdown follows elapsed time despite changing rendering load |
+| INT-02 | Run a full 30-second match | Countdown follows elapsed time despite changing rendering load |
 | INT-03 | Run at maximum projectile count with effects | Timing stays within the agreed budget, or missed targets are recorded |
 | INT-04 | Run at least ten consecutive matches | No unexpected reset, stuck input, or stale game state |
 | MEM-01 | Inspect the build output and map file | Static memory usage fits the budget |
@@ -202,3 +202,9 @@ and executable; none are added to the firmware. Timer1 remains the shared 1 ms
 clock, joystick polling remains 5 ms, and main's Timer2/Timer3 audio allocation
 is preserved. The team application main and both standalone demo files are
 unchanged. Physical checks remain Not run, not inferred from software passes.
+
+## App development check, 2026-12-16
+
+- Host GCC C99 with warnings as errors, local test main. Passed four-shot energy limit, both winners (GAME-06), projectile cancellation, spark expiry and unequal-HP timeout across tick wrap (GAME-07). Partial coverage for GAME-02 and GAME-05.
+- XC16 build blocked by Windows DLL relocation error. PIC24, joystick integration, actual time accuracy, rendering and sound: Not run.
+- Keep the scripted test main separate. The application waits for both sticks to calibrate and plays one round per reset. Inspect match in the debugger.
