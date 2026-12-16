@@ -8,11 +8,5 @@
 /SpaceDuel24.X/nbproject/private/
 /SpaceDuel24.X/nbproject/Makefile-local-*.mk
 
-# Reproducible audio workflow intermediates
+# Python test caches
 **/__pycache__/
-/hardware/audio/ltspice/*.raw
-/hardware/audio/ltspice/*.log
-/hardware/audio/ltspice/*.net
-/hardware/audio/ltspice/*.db
-/hardware/audio/ltspice/*.bak
-/hardware/audio/ltspice/*_native.wav
