@@ -7,13 +7,13 @@ The paths below are relative to the repository root. This page describes the tar
 | File | What goes here | Interface |
 | --- | --- | --- |
 | `code/app/main.c` | Program entry point, startup order, and main loop. Read input, update the game, pass events to audio, and pass the current state to the renderer. | Entry point and module calls |
-| `code/app/view.c` and `view.h` | Copy a stable frame with HP, eight shots per player and hit effects. Schedule destruction and result screens. | `view_begin`, `view_tick` |
+| `code/app/view.c` and `view.h` | Map HP to four hearts and copy up to eight shots per player. Pass each clash and knockout to the renderer once. | `view_begin`, `view_tick` |
 | `code/app/game.c` | Match state, player and projectile movement, half-field limits, collisions, countdown, and win or draw rules. Keep rule constants here. | Implements game initialization and updates |
 | `code/app/game.h` | Types for player commands, game state used by other modules, and game events. | Initialize or reset a match, update from input and time, and read state and events |
 
-The game advances in 20 ms steps. The foreground loop polls inputs every 5 ms and targets one display frame every 40 ms. The view takes a snapshot before drawing. The ST7796 driver calls the foreground service after each group of up to 192 fill pixels or each sprite scanline. The service can update input, game state and audio while the LCD is selected. It must leave SPI and the LCD pins untouched.
+The game advances in 20 ms steps. The foreground loop polls inputs every 5 ms and targets one display frame every 40 ms. The view takes a snapshot before drawing. The renderer services input while comparing 48-pixel chunks, even when no pixels change. The ST7796 driver also services input after each group of up to 192 fill pixels or each sprite scanline. The service can update input, game state and audio while the LCD is selected. It must leave SPI and the LCD pins untouched.
 
-Accepted shots, hits, clashes and countdown changes trigger [audio effects](audio/integration.md). Terminal cues take priority. A failed input read supplies neutral commands during recalibration. The timer and active projectiles continue to advance.
+Accepted shots, hits, clashes and countdown changes trigger [audio effects](audio/integration.md). Terminal cues take priority. The one-second restart delay starts when the result becomes visible. A failed input read supplies neutral commands during recalibration. The timer and active projectiles continue to advance.
 
 ## 2. Input and output
 
@@ -21,7 +21,7 @@ Accepted shots, hits, clashes and countdown changes trigger [audio effects](audi
 | --- | --- | --- |
 | `code/joystick/joystick.c` | Startup center calibration, dead zone, sensitivity curve, and button debounce. Keep separate state for each player. | Converts raw ADC values and button samples into player input |
 | `code/joystick/joystick.h` | Raw sample and processed input types. | Initialize or calibrate a controller, update from a sample, and return X/Y direction and a fire event |
-| `code/display/renderer.c` | Map game coordinates to screen pixels. Draw the field, ships, bullets, timer, bars, and result screen. Track areas that need to be redrawn. | Implements drawing from the current game state |
+| `code/display/renderer.c` | Map game coordinates to screen pixels. Draw the sky, scrolling clouds, ships, shots, timer, hearts and energy bars. Finish sparks and explosions before showing the result. | Implements drawing from the current game state |
 | `code/display/renderer.h` | Renderer entry points and any data needed by its caller. | Initialize the view and render a game update |
 | `code/display/siqi_st7796.c` and `siqi_st7796.h` | Set panel windows, send pixel data and service input during long transfers. | Initialize the panel, fill rectangles and draw sprites |
 | `code/display/graphics_assets.h` | Display assets such as sprite bitmaps, character shapes, and color definitions. | Asset data for display code |

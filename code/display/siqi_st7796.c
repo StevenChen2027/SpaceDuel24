@@ -18,6 +18,11 @@ void Siqi_ST7796_SetService(void (*service)(void))
     service_hook=service;
 }
 
+void Siqi_ST7796_Service(void)
+{
+    if(service_hook) service_hook();
+}
+
 static void send_cmd(uint8_t v)
 {
     LCD_DC=0; LCD_CS=0;
@@ -79,7 +84,7 @@ void Siqi_ST7796_FillRect(uint16_t x,uint16_t y,uint16_t w,
         uint16_t count=n>192u ? 192u : (uint16_t)n;
         n-=count;
         while(count--) send_color(color);
-        if(service_hook) service_hook();
+        Siqi_ST7796_Service();
     }
     LCD_CS=1;
 }
@@ -101,7 +106,7 @@ void Siqi_ST7796_DrawSprite16(uint16_t x,uint16_t y,
     for(r=0;r<16u;++r) for(rr=0;rr<scale;++rr) {
         for(c=0;c<16u;++c) for(cc=0;cc<scale;++cc)
             send_color(sprite[r][c]);
-        if(service_hook) service_hook();
+        Siqi_ST7796_Service();
     }
     LCD_CS=1;
 }

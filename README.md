@@ -58,7 +58,7 @@ All setup guides, team policies, and environment documentation are hosted direct
 5. Use **Clean and Build** with the default configuration. The integrated target uses XC16 `-O1`.
 6. For hardware testing, select the connected programmer and use **Make and Program Device**.
 
-The application starts a 30-second match once both joysticks finish centering. Keep both sticks neutral at startup. P1 plays from the bottom and P2 from the top. Each debounced press requests one shot. The left blue bar shows energy and the right red bar shows HP. A timeout or simultaneous elimination produces PEACE. After the result, release both fire buttons and press them together after one second to start the next match.
+The application starts a 30-second match once both joysticks finish centering. Keep both sticks neutral at startup. P1 plays from the bottom and P2 from the top. Each debounced press requests one shot. The blue bar on the left shows energy. Four hearts on the right show health. Each hit costs one heart (25 HP). A timeout or simultaneous elimination produces PEACE. After the result, release both fire buttons and press them together after one second to start the next match.
 
 The game uses the ST7796 display and the audio library at 100% master, 100% music and 50% effects. The input demo and the display and joystick tests stay outside the game target. The shared project selects Simulator. See [integration checks](docs/testing.md#integrated-game-build-2026-12-16) for the boundary between host testing and board validation.
 

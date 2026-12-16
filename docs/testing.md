@@ -211,18 +211,18 @@ unchanged. Physical checks remain Not run, not inferred from software passes.
 
 ## Integrated game build 2026-12-16
 
-The integration uses the game loop at `fdf5bee`, display at `8b7070b` and audio based on `f82b5c2` with the 100/100/50 mix. The game branch already includes the joystick code from `main`.
+The integration uses the game loop at `fdf5bee`, display at `f776c70` and audio based on `f82b5c2` with the 100/100/50 mix. The game branch already includes the joystick code from `main`.
 
 | Check | Result |
 | --- | --- |
-| Firmware | XC16 2.10 and PIC24F-GA-GB_DFP 1.11.479 built all 12 C files at `-O1` and generated a HEX file. The link used 16,692 bytes of program memory and 870 bytes of static RAM. Stack peak remains unmeasured. |
+| Firmware | XC16 2.10 and PIC24F-GA-GB_DFP 1.11.479 built all 12 C files at `-O1` and generated a HEX file. The link used 18,618 bytes of program memory and 1,546 bytes of static RAM. Stack peak remains unmeasured. |
 | Game loop | Two simulated rounds covered simultaneous shots, timer wrap, timeout, restart and held-button suppression. The longest polling gap was 5 ms with a simulated cost of 4 µs per pixel, 32 µs per window and 15 µs per clock read. |
-| Display | Pixel comparisons passed for 1,000 sprite movements and 314 frames, including 53 full redraw comparisons. Tests covered both winners, a draw, overlapping shots and sparks, and restart. |
+| Display | Host checks covered 1,000 ship moves, 314 reference frames, six scrolling clouds, four hearts, all 16 shot slots, 160 ms sparks and 360 ms explosions. Both wins, double knockout, timeout and restart passed. |
 | Audio | The host run produced audio during play, reached silence after the timeout cue and restarted music on the next round. |
 | Hardware | Pending. These checks do not measure the physical board, screen, controls or speakers. |
 
 ### Board acceptance
 
-1. Center both sticks at startup. Check each player's direction, fire button, energy and HP.
+1. Center both sticks at startup. Check movement, firing, energy and the four hearts for each player. Verify that clouds reappear behind moving ships.
 2. Run a round with movement and sound. Measure the 1 ms clock, polling gaps, frame time and Timer3 timing against the 80 µs sample interval. Follow the [audio bench checks](audio/integration.md#bench-checks).
 3. Check a knockout and a timeout. Release both buttons, then press both after one second. Confirm that HP, energy, projectiles, countdown and music reset without a carried-over shot. Repeat for ten rounds.
