@@ -2,6 +2,8 @@
 
 The PIC24 runs the game and display in the foreground. Timer1 maintains a millisecond clock and Timer3 mixes audio. All paths below are relative to the repository root.
 
+See the [API reference](api.md) for inputs, outputs and reuse examples.
+
 ## 1. Application
 
 | File | What goes here | Interface |

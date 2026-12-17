@@ -14,11 +14,15 @@ Read these documents before adding or changing a module.
 
 | Document | What it explains | When to use it |
 | --- | --- | --- |
+| [Software Library Reference](docs/api.md) | Program flow, public functions, inputs and return values. | When reusing a module or tracing an event. |
+| [Audio Examples](docs/audio/examples.md) | Two complete PIC24 programs, from a speaker check to all eight effects. | When testing the library without the game. |
 | [Software Architecture](docs/architecture.md) | The purpose of each directory and file, the boundaries between modules, and the categories of interfaces they provide. | Before writing code or deciding where a function belongs. |
 | [Hardware Resources](docs/resources.md) | Chip pins, peripheral assignments, timers, interrupts, and memory and timing budgets. | Before changing wiring, peripheral settings, or hardware resources. |
 | [Testing](docs/testing.md) | Test steps, expected results, and the template for recording actual results. | Before integration and when preparing a pull request. |
 
 Public function declarations belong in the corresponding `.h` files. Document parameter ranges, units, return values, and event behavior next to those declarations.
+
+The [implementation notes](docs/api.md#implementation-and-sources) distinguish hardware work, software assistance and sources.
 
 The application entry point is [main.c](code/app/main.c). [game.c](code/app/game.c) applies the match rules and [view.c](code/app/view.c) captures a consistent frame for the ST7796.
 
@@ -35,7 +39,7 @@ All paths below are relative to the repository root.
 | `code/drivers/` | PIC24 ADC and SPI operations |
 | `code/board/` | Pin definitions, clock, PPS, configuration bits, and shared time base |
 | `SpaceDuel24.X/` | MPLAB X project and shared build settings |
-| `docs/` | Architecture, resource assignments, and test records |
+| `docs/` | API reference, architecture, hardware assignments and test records |
 | `hardware/` | System wiring diagrams and LTspice reference circuits |
 
 Open the repository root in VS Code. Open `SpaceDuel24.X/` in MPLAB X.

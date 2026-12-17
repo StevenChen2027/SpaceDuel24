@@ -1,5 +1,7 @@
 # Audio integration
 
+[Public functions](../api.md#audio) · [Compilable examples](examples.md) · [Contributions and sources](../api.md#implementation-and-sources)
+
 ## Startup and timing
 
 [Board startup](../../code/board/board.c) establishes a nominal 16 MHz instruction clock and starts the 1 ms Timer1 tick. After display initialization, [the application](../../code/app/main.c) calls `board_audio_pin_init()` to map OC1 to RB7/RP7 and then calls `audio_init(BOARD_FCY_HZ)`. If either call fails, the game continues silently. The driver checks the supplied clock value and cannot measure the physical clock.

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-/* User-selected playback defaults. Demo and simulation share this source. */
+/* Game defaults. Regenerate standalone copies before comparing their levels. */
 #define AUDIO_DEFAULT_MASTER_VOLUME 100u
 #define AUDIO_DEFAULT_MUSIC_VOLUME 100u
 #define AUDIO_DEFAULT_EFFECT_VOLUME 50u
@@ -45,11 +45,15 @@ void audio_stop_music(void);
  * rejected events. Call once per game event, not continuously while held. */
 bool audio_play_effect(AudioEffect effect);
 
-/* Fixed test tone, 100..3000 Hz, 1..5000 ms; replaces lowest priority voice. */
+/* Request a priority-4 sine tone, 100..3000 Hz for 1..5000 ms.
+ * Returns false before initialization or on invalid arguments. A free slot
+ * is preferred. Otherwise the lowest-priority effect is replaced. */
 bool audio_play_tone(uint16_t hz, uint16_t duration_ms);
 
 
-/* Values are percent, clamped at 100. */
+/* Volume changes apply without restarting a voice. Each percentage caps at 100.
+ * Master scales both groups. Music controls melody and bass. Effects include
+ * the two sound slots and any test tone playing in them. */
 void audio_set_master_volume(uint8_t percent);
 void audio_set_music_volume(uint8_t percent);
 void audio_set_effect_volume(uint8_t percent);
@@ -62,6 +66,8 @@ bool audio_is_playing(void);
 
 
 #ifdef AUDIO_HOST_TEST
+/* Advance one 80 us sample in a single-threaded host test. Returns the
+ * unsigned PWM duty code, with silence at 128. Absent on the device. */
 uint8_t audio_test_sample(void);
 #endif
 

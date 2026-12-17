@@ -4,6 +4,8 @@ The game mixes a looping melody and bass with up to two simultaneous effects. Ti
 
 The [game loop](../../code/app/main.c) starts music at the beginning of each round and requests effects for accepted shots, impacts, the countdown and the result. See [Audio integration](integration.md) for pin assignments, mixing rules and bench checks.
 
+[Function reference](../api.md#audio) · [Basic and advanced examples](examples.md) · [Implementation and sources](../api.md#implementation-and-sources)
+
 ## Examples and recordings
 
 | Asset | What it demonstrates |

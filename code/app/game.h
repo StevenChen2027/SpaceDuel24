@@ -11,10 +11,13 @@
 #define SHIP 48
 #define SIZE 8
 #define SPEED 6
+/* PEACE covers a timeout and a double knockout, regardless of remaining HP. */
 typedef enum { PLAY, P1_WIN, P2_WIN, PEACE } Result;
 typedef struct { int x,y,hp,energy; } Player;
 typedef struct { int x,y; bool active; } Bullet;
 typedef struct { int x,y; uint8_t frames; } Spark;
+/* The caller holds a press until a game step consumes it. A single press
+ * can request at most one shot, even when rendering delays the next step. */
 typedef struct { int x,y; bool fire; } Input;
 typedef struct {
     Player p[2];
@@ -22,6 +25,8 @@ typedef struct {
     Spark spark[SHOTS];
     Result result;
     uint16_t start, last, seconds;
+    /* Per-round counters let audio and the renderer detect new events
+     * independently. Neither consumer removes events from the other. */
     unsigned accepted[2], hits[2], clashes;
 } Game;
 /* P1 = 0 (bottom), P2 = 1 (top). Coordinates are top-left pixels.

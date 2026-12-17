@@ -289,6 +289,12 @@ On 2026-12-16, revision `80cacf1` combined the game loop at `5f28482` with the u
 | Local game harness | Pass | Eleven rounds covered clock rollover, timeout, wins, simultaneous elimination, shot rejection, clashes and reset. |
 | Local foreground harness | Pass | Simulated inputs and SPI exercised all 16 shots, result transitions and a rematch with held buttons. The SPI stub always succeeded. |
 
+### Library reuse checks
+
+- Matched all 63 declarations in the ten public headers to [API entries](api.md), including the host-only mixer hook.
+- Compiled and linked the two [audio examples](audio/examples.md) separately for the PIC24FJ64GA002 with XC16 2.10, `-O1` and warnings treated as errors. The advanced example calls all 11 target functions and all eight effect IDs.
+- Used the real mixer and a simulated millisecond clock to check a one-second tone, priority rejection, mute, resume, timer rollover and the final return to silence. These checks exercise sample timing and logic on the host.
+
 ### Board checks
 
 **Not run on this revision.** Use the [wiring diagrams](resources.md#wiring-diagrams) and the production build.
