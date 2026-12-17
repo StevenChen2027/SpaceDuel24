@@ -1,3 +1,4 @@
+/* SpaceDuel24 | game.h | AI-assisted. See docs/contributions.md. */
 #ifndef GAME_H
 #define GAME_H
 #include <stdint.h>
@@ -11,22 +12,48 @@
 #define SHIP 48
 #define SIZE 8
 #define SPEED 6
-/* PEACE covers a timeout and a double knockout, regardless of remaining HP. */
-typedef enum { PLAY, P1_WIN, P2_WIN, PEACE } Result;
-typedef struct { int x,y,hp,energy; } Player;
-typedef struct { int x,y; bool active; } Bullet;
-typedef struct { int x,y; uint8_t frames; } Spark;
-/* The caller holds a press until a game step consumes it. A single press
- * can request at most one shot, even when rendering delays the next step. */
-typedef struct { int x,y; bool fire; } Input;
-typedef struct {
+
+/* PEACE includes both timeout and simultaneous elimination. */
+typedef enum
+{
+    PLAY,
+    P1_WIN,
+    P2_WIN,
+    PEACE
+} Result;
+/* Ship origin in pixels. Health and energy range from 0 to 100. */
+typedef struct
+{
+    int x, y, hp, energy;
+} Player;
+/* Inactive slots are reusable. Never assume the active shots are contiguous. */
+typedef struct
+{
+    int x, y;
+    bool active;
+} Bullet;
+/* Impact center. Only the renderer owns animation time. */
+typedef struct
+{
+    int x, y;
+} Spark;
+
+/* Latch a press until the next game step. Axes use signed percentages. */
+typedef struct
+{
+    int x, y;
+    bool fire;
+} Input;
+
+/* Event totals allow audio and video to observe the same event independently. */
+typedef struct
+{
     Player p[2];
     Bullet b[2][SHOTS];
+    /* Ring of the most recent clashes, indexed by clashes modulo SHOTS. */
     Spark spark[SHOTS];
     Result result;
     uint16_t start, last, seconds;
-    /* Per-round counters let audio and the renderer detect new events
-     * independently. Neither consumer removes events from the other. */
     unsigned accepted[2], hits[2], clashes;
 } Game;
 /* P1 = 0 (bottom), P2 = 1 (top). Coordinates are top-left pixels.

@@ -27,7 +27,7 @@ A failed ADC read clears movement and pending fire. The game clock and existing 
 
 | File | What goes here | Interface |
 | --- | --- | --- |
-| `code/joystick/joystick.c` | Startup center calibration, dead zone, sensitivity curve, and button debounce. Keep separate state for each player. | Converts raw ADC values and button samples into player input |
+| `code/joystick/joystick.c` | Startup center calibration, dead zone, piecewise linear scaling, and button debounce. Keep separate state for each player. | Converts raw ADC values and button samples into player input |
 | `code/joystick/joystick.h` | Raw sample and processed input types. | Initialize or calibrate a controller, update from a sample, and return X/Y direction and a fire event |
 | `code/display/renderer.c` | Map game coordinates to screen pixels. Draw the field, ships, bullets, timer, bars, and result screen. Track areas that need to be redrawn. | Implements drawing from the current game state |
 | `code/display/renderer.h` | Renderer entry points and any data needed by its caller. | Initialize the view and render a game update |
@@ -69,6 +69,25 @@ A failed ADC read clears movement and pending fire. The game clock and existing 
 | `code/board/config_bits.c` | PIC24 configuration pragmas, defined in one place. | Build-time chip settings |
 
 Keep the shared pin, timer, and interrupt assignments in [Hardware Resources](resources.md).
+
+## Application flow
+
+```mermaid
+flowchart TD
+    A[Initialize board and libraries] --> B[Wait for both sticks to calibrate]
+    B --> C[Reset commands and match clock]
+    C --> D[Poll input and advance game]
+    D --> E[Dispatch audio from event counters]
+    E --> F[Snapshot both players and draw]
+    F --> G{Round over?}
+    G -->|No| D
+    G -->|Yes| H[Finish effects and display result]
+    H --> I{Released and pressed together after delay?}
+    I -->|No| H
+    I -->|Yes| C
+```
+
+The LCD calls service_game between transfer chunks. It can advance the game, but must never start a second draw. The view freezes the HUD, all shot slots and new impact centers first. Otherwise one frame could mix two game steps. The game stores the latest eight impact positions in a ring. Only the renderer times the animations. Four spark slots and two ship explosions share the effect array.
 
 ## Interface agreements
 

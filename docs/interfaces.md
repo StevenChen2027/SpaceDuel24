@@ -1,0 +1,33 @@
+# SpaceDuel24 library guide
+
+Combine a scene renderer, calibrated two-player controls and a PWM music and effects mixer. Each library has its own C header. [Function reference](api.md) | [Program flow](architecture.md) | [Pin table](resources.md)
+
+## Board and build
+
+Use the [Microchip PIC24FJ64GA002](https://www.microchip.com/en-us/product/PIC24FJ64GA002), ST7796S SPI panel in 320 by 480 portrait mode, two analog joysticks with active-low fire switches, and a PWM audio stage. See [audio details](audio/integration.md). Confirm exact module, amplifier and speaker models and supplier links from the physical assembly before submission.
+
+| Device | Assignment |
+|---|---|
+| Axes | P1 AN0/AN1 and P2 AN4/AN5. Center both on startup. |
+| Buttons | RB4 and RA4 with external pull-ups to 3.3 V and common ground |
+| TFT | SCK RB8, MOSI RB9, CS RB10, DC RB11, RESET RB12 |
+| Audio | OC1 on RP7, Timer2 PWM and Timer3 samples |
+| Programmer | PGx1 |
+
+Open SpaceDuel24.X with XC16 2.10 and PIC24F-GA-GB_DFP 1.11.479. Select the programmer for hardware. Include exactly one main, configuration unit and Timer1 ISR. Clean and build after changing flags or game.h.
+
+## Basic example
+
+[Panel check](../examples/display/panel_check.c) replaces code/app/main.c in a separate project copy. Keep the other production modules. Expect a centered red square on white. Inspect panel_fault in the debugger. Zero only means no SPI timeout. Verify the actual pixels visually.
+
+## Advanced example
+
+[Production main](../code/app/main.c) runs a two-player match. Move each ship in its half and press once per shot. Each accepted shot costs 25 energy. Restore one per game step. Opposing shots cancel before ship damage. Four 25 HP hits end the round. A simultaneous knockout or timeout gives PEACE. Release both buttons after the banner and hold both together after one second to restart.
+
+1. Initialize clock, TFT pins, SPI, panel and renderer. Route OC1 and initialize audio. Set joystick defaults. Register the LCD service hook last.
+2. Use 0 and 1 for input and frame indices. Direct drawing calls use IDs 1 and 2. Hold a queued press until a step consumes it. Trigger sound on accepted shots only.
+3. Supply two commands and wrapping ms time to game_update. Ship origins use x 24..248 and y 240..404 or 28..192. The view converts HP to hearts and copies inactive slots too.
+4. Run view_tick through play and results. Submit zero hearts before destruction. Continue effects until the banner appears. Measure restart delay from actual visibility.
+5. For subsystem features see the [input demo](../code/demo/main.c), [audio tests](../tests/audio/test.c), [display demo](../tests/display/main_display_test.c) and [eight-slot example](../tests/display/renderer_slots.c). Run separately. A full frame replaces manual scene edits.
+
+For reuse, supply raw samples to joystick_init and joystick_update or run game.c with your own command source. Use audio_play_tone after successful setup to isolate the sound path. Low-priority effects may be rejected. An SPI timeout latches until Siqi_SPI_Init. Reinitialize the panel and redraw before trusting the display. The current application needs a reset for recovery.

@@ -1,3 +1,4 @@
+/* SpaceDuel24 | view.h | AI-assisted. See docs/contributions.md. */
 #ifndef SPACE_DUEL_VIEW_H
 #define SPACE_DUEL_VIEW_H
 #include "game.h"

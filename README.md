@@ -8,6 +8,8 @@ To play again, release both switches after the result appears. Wait one second, 
 
 [Wiring diagrams](docs/resources.md#wiring-diagrams) · [Audio library](docs/audio/README.md) · [Build and test results](docs/testing.md#integrated-game-validation)
 
+[Examples and flow](docs/interfaces.md) | [Release checks](docs/release.md) | [Authorship and sources](docs/contributions.md)
+
 ## 1. Project documents
 
 Read these documents before adding or changing a module.
