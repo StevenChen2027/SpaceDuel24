@@ -6,7 +6,12 @@
 #define fill Siqi_ST7796_FillRect
 #define FX_COUNT 6
 #define CHUNK 48
+#if RENDERER_WHITE_BACKGROUND
+#define SKY COLOR_WHITE
+#else
 #define SKY RENDERER_SKY_RGB565
+#endif
+#if RENDERER_ENABLE_CLOUDS && !RENDERER_WHITE_BACKGROUND
 #define CLOUD_COUNT 6
 /* Left/right-exclusive extents of up to three white runs per row. */
 typedef struct { uint8_t edge[6]; } CloudRow;
@@ -67,8 +72,18 @@ static const Cloud clouds[CLOUD_COUNT] = {
     {shape1,327,242,35,16,120}, {shape0,399,139,53,22,80}
 };
 
+#else
+#define CLOUD_COUNT 0
+#endif
+
 typedef struct { int x,y; uint32_t start; uint8_t phase,kind; } Effect;
-typedef struct { RendererPlayer p[2]; Effect fx[FX_COUNT]; int16_t cloud_x[CLOUD_COUNT]; } Scene;
+typedef struct {
+    RendererPlayer p[2];
+    Effect fx[FX_COUNT];
+#if CLOUD_COUNT
+    int16_t cloud_x[CLOUD_COUNT];
+#endif
+} Scene;
 typedef struct { int x,y,r,b; } Box; /* right and bottom exclusive */
 
 static Scene current, next;
@@ -123,6 +138,7 @@ static void row(const Scene *s,int x,int y,int w,uint16_t *line)
     int k;
     const RendererPlayer *p=&s->p[y<240];
     for(k=0;k<w;++k) line[k]=SKY;
+#if CLOUD_COUNT
     for(i=0;i<CLOUD_COUNT;++i) {
         const Cloud *c=&clouds[i];
         int r=y-c->y, dx=s->cloud_x[i]-x;
@@ -134,6 +150,7 @@ static void row(const Scene *s,int x,int y,int w,uint16_t *line)
             span(line,w,dx+edge[j],dx+edge[j+1],COLOR_WHITE);
         break;
     }
+#endif
     if(p->hearts && y>=p->y && y<p->y+48) {
         const uint16_t *src=(y<240?Sprite_P2_Down:Sprite_P1_Up)[(y-p->y)/3];
         for(k=max2(0,p->x-x);k<min2(w,p->x+48-x);++k) {
@@ -195,12 +212,14 @@ static void commit_scene(void)
         if(a->kind) dirty(a->x-24,a->y-24,49);
         if(b->kind) dirty(b->x-24,b->y-24,49);
     }
+#if CLOUD_COUNT
     for(i=0;i<CLOUD_COUNT;++i) {
         const Cloud *c=&clouds[i];
         if(current.cloud_x[i]==next.cloud_x[i]) continue;
         region(current.cloud_x[i],c->y,c->w,c->h);
         region(next.cloud_x[i],c->y,c->w,c->h);
     }
+#endif
     for(i=0;i<count;++i) {
         Box b=boxes[i];
         for(y=b.y;y<b.b;++y) for(x=b.x;x<b.r;x+=CHUNK) {
@@ -221,6 +240,7 @@ static void commit_scene(void)
  * cloud is fully outside the field, so it re-enters from the right. */
 void Renderer_UpdateBackground(uint32_t round_ms)
 {
+#if CLOUD_COUNT
     unsigned i;
     int changed=0;
     if(result_mode>=0 || pending>=0) return;
@@ -234,6 +254,9 @@ void Renderer_UpdateBackground(uint32_t round_ms)
         next.cloud_x[i]=x;
     }
     if(changed) commit_scene();
+#else
+    (void)round_ms;
+#endif
 }
 
 static const uint8_t digit_bitmap[10][7]={
@@ -327,7 +350,9 @@ void Renderer_Init(void)
 {
     unsigned i;
     memset(&current,0,sizeof current);
+#if CLOUD_COUNT
     for(i=0;i<CLOUD_COUNT;++i) current.cloud_x[i]=302;
+#endif
     next=current;
     pending=result_mode=-1;
     seconds_prev=255;
@@ -542,8 +567,10 @@ void Renderer_ShowResult(RendererResult result)
     result_mode = (int)result;
     fire_phase = 255;
     memset(&next,0,sizeof next);
+#if CLOUD_COUNT
     /* Retire the cloud layer once, leaving clean sky for the banners. */
     for(unsigned i=0;i<CLOUD_COUNT;++i) next.cloud_x[i]=302;
+#endif
     commit_scene();
     if (result == RENDERER_DRAW) peace();
     else {

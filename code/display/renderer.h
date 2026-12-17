@@ -6,7 +6,15 @@
 #define RENDERER_PLAYER1 1u
 #define RENDERER_PLAYER2 2u
 #define RENDERER_MAX_HEARTS 4u
-#define RENDERER_SHOTS 4u
+#define RENDERER_SHOTS 8u /* Copy every app slot, including inactive gaps. */
+
+/* Set consistently for all translation units. White overrides clouds. */
+#ifndef RENDERER_ENABLE_CLOUDS
+#define RENDERER_ENABLE_CLOUDS 1
+#endif
+#ifndef RENDERER_WHITE_BACKGROUND
+#define RENDERER_WHITE_BACKGROUND 0
+#endif
 #ifndef RENDERER_HP_BAR
 #define RENDERER_HP_BAR 0   /* 0: four hearts, 1: 8x190 red bar */
 #endif

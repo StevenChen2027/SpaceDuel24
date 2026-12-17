@@ -5,7 +5,7 @@
 #include <xc.h>
 #include <libpic30.h>
 #include "siqi_st7796.h"
-#include "siqi_spi.h"
+#include "../drivers/siqi_spi.h"
 
 #define LCD_CS  _LATB10
 #define LCD_DC  _LATB11
@@ -67,7 +67,7 @@ void Siqi_ST7796_FillRect(uint16_t x,uint16_t y,uint16_t w,
     set_window(x,y,(uint16_t)(x+w-1u),(uint16_t)(y+h-1u));
     LCD_DC=1; LCD_CS=0;
     n=(uint32_t)w*h;
-    while(n--) send_color(color);
+    while(n-- && !Siqi_SPI_HasError()) send_color(color);
     LCD_CS=1;
 }
 void Siqi_ST7796_FillScreen(uint16_t color)
@@ -87,6 +87,9 @@ void Siqi_ST7796_DrawSprite16(uint16_t x,uint16_t y,
     LCD_DC=1;LCD_CS=0;
     for(r=0;r<16u;++r) for(rr=0;rr<scale;++rr)
         for(c=0;c<16u;++c) for(cc=0;cc<scale;++cc)
+        {
+            if (Siqi_SPI_HasError()) { LCD_CS=1; return; }
             send_color(sprite[r][c]);
+        }
     LCD_CS=1;
 }

@@ -13,7 +13,7 @@ void Siqi_PinsInit(void)
     _TRISB9 = 0;  /* RP9 -> SPI MOSI */
     _TRISB10 = 0; _TRISB11 = 0; _TRISB12 = 0;
 
-    /* Do not reset all PPS outputs; audio may use RP5 independently. */
+    /* Do not reset all PPS outputs; audio may use RP7 independently. */
     __builtin_write_OSCCONL(OSCCON & (unsigned int)~0x40u);
     RPOR4bits.RP8R = 8; /* SCK1OUT, original tested mapping */
     RPOR4bits.RP9R = 7; /* SDO1, original tested mapping */
