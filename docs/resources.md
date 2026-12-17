@@ -214,6 +214,8 @@ Before changing a shared resource:
 
 ## References
 
+See the [parts list and manufacturer links](hardware/README.md) for this assembly.
+
 - [PIC24FJ64GA002 product page](https://www.microchip.com/en-us/product/pic24fj64ga002)
 - [PIC24FJ64GA004 family data sheet, including PIC24FJ64GA002](https://ww1.microchip.com/downloads/en/DeviceDoc/39881e.pdf)
 - [XC16 program-space variables](https://onlinedocs.microchip.com/oxy/GUID-C4E60FF5-3DAB-44F1-BA61-4BD962D8F469-en-US-2/GUID-E20F6DF2-EEDE-45E1-8165-C47886927D6A.html)

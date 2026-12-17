@@ -24,3 +24,7 @@ Jason is responsible for explaining and maintaining the application. The team re
 ### Firmware organization update
 
 OpenAI Codex assisted Jason with macro naming, Doxygen comments across modules, pin and timer consolidation, example migration and project file changes. Chen's TFT configuration moved into board.c and pinmap.h. SPI and LCD filenames changed while the original entry points and contributor history remain traceable in the earlier commits.
+
+### Documentation and supplementary examples
+
+OpenAI Codex assisted with the three LaTeX manuals, API call-site mapping, diagnostic and input replay examples, image integrity checker and run records. The component list and successful programming and two-player startup were reported by Jason Zhang. Neither a host test nor a file checksum constitutes an observation of the other physical tests.

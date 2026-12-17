@@ -1,5 +1,7 @@
 # Testing
 
+> [Production build and physical startup, 628f40f](validation/README.md). Earlier test records below retain their original scope.
+
 > Current input validation: [2026-12-01 record](test-results/input-alignment-2026-12-01.md).
 > Software/mock results and physical checks are recorded separately. Test entry points stay outside the firmware target.
 
@@ -305,7 +307,7 @@ The LM386 model approximates electrical behavior. Board timing, clipping, load c
 
 ### Board checks
 
-**Not run on this revision.** Use the [wiring diagrams](resources.md#wiring-diagrams) and the production build.
+The earlier test session did not exercise the board. See the [628f40f results](validation/README.md) for the later startup check. Use the [wiring diagrams](resources.md#wiring-diagrams) and the production build.
 
 1. Center both sticks at startup. Verify each axis, independent fire, shot cancellation and sound during simultaneous input.
 2. Check both winners, timeout and simultaneous elimination. Release both buttons after the banner appears. Press both after one second and check that the new round starts without a carried shot.

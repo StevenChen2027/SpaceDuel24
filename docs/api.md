@@ -4,6 +4,8 @@ Space Duel 24 combines a four-voice synthesizer, two calibrated controls and an 
 
 [Audio](#audio) · [Board and input](#board-and-input) · [Display and SPI](#display-and-spi) · [Game and view](#game-and-view) · [Examples](audio/README.md#basic-example)
 
+[Complete manual and advanced examples](library/README.md) | [Hardware references](hardware/README.md)
+
 ## Program flow
 
 1. **Initialize once.** Start the board clock and Timer1. Map SPI1, initialize the ST7796 and clear the renderer. Route OC1 to RP7 before enabling audio.

@@ -4,7 +4,7 @@ Combine a scene renderer, calibrated two-player controls and a PWM music and eff
 
 ## Board and build
 
-Use the [Microchip PIC24FJ64GA002](https://www.microchip.com/en-us/product/PIC24FJ64GA002), ST7796S SPI panel in 320 by 480 portrait mode, two analog joysticks with active-low fire switches, and a PWM audio stage. See [audio details](audio/integration.md). Confirm exact module, amplifier and speaker models and supplier links from the physical assembly before submission.
+Use the [Microchip PIC24FJ64GA002](https://www.microchip.com/en-us/product/PIC24FJ64GA002), ST7796S SPI panel in 320 by 480 portrait mode, two analog joysticks with active-low fire switches, and a PWM audio stage. See [audio details](audio/integration.md). See the [prototype parts list](hardware/README.md) for ordering details and data sheets.
 
 | Device | Assignment |
 |---|---|

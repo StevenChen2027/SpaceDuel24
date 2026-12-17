@@ -1,0 +1,79 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.88in,headheight=16pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tabularx,xcolor,fancyhdr,graphicx,listings,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks,urlcolor=accent,linkcolor=ink]{hyperref}
+\definecolor{ink}{HTML}{163754}\definecolor{accent}{HTML}{006E68}
+\definecolor{pale}{HTML}{EDF6F5}
+\pagestyle{fancy}\fancyhf{}\lhead{\sffamily EE 2361 \quad Final Project}\rhead{\sffamily SpaceDuel24}
+\lfoot{\small\sffamily\color{ink}Test record \quad / \quad Firmware 628f40f}
+\rfoot{\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\head}[1]{\phantomsection\pdfbookmark[1]{#1}{page\thepage}{\color{ink}\sffamily\LARGE\bfseries #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\color{accent}\sffamily\large\bfseries #1\par}}
+\newcommand{\note}[1]{\begin{tcolorbox}[colback=pale,colframe=accent,boxrule=0pt,leftrule=2pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt]#1\end{tcolorbox}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\lstset{language=C,basicstyle=\small\ttfamily,keywordstyle=\bfseries\color{ink},commentstyle=\color{accent},breaklines=true,showstringspaces=false,columns=fullflexible,keepspaces=true,backgroundcolor=\color{pale},frame=single,framerule=0pt,framesep=5pt,xleftmargin=5pt,xrightmargin=5pt}
+\hypersetup{pdftitle={SpaceDuel24 | Test record},pdfauthor={SpaceDuel24 team}}
+\begin{document}
+\head{Build and board validation}
+{\sffamily\color{accent}17 December 2026 \quad / \quad Production configuration\par}
+\sub{1 \quad Evidence for the tested revision}
+Two local project directories at \code{628f40f} contained ELF, HEX, MAP and memory summary files. The tracked production sources matched the baseline in both. The HEX images were byte-identical. Each contained 1,894 valid Intel HEX records including the end-of-file record.
+
+{\small\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule Item & Recorded value\\\midrule
+Target & PIC24FJ64GA002, MPLAB Snap\\
+Build tools & MPLAB X 6.35, XC16 2.10, PIC24F-GA-GB DFP 1.11.479\\
+Image & \code{SpaceDuel24.X.production.hex}, 76,350 bytes on disk\\
+SHA-256 & \code{e6a108f12b6842438516be70297297cb}\newline\code{2f2ca03c3f5f9e7af690b3832d9718db}\\\bottomrule
+\end{tabularx}}
+
+\sub{2 \quad Memory usage}
+{\small\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule Region & Used (B) & Available (B) & Free (B) & Used\\\midrule
+Program & 18,642 & 65,274 & 46,632 & 28.56\%\\
+Static data & 1,516 & 8,192 & 6,676 & 18.51\%\\\bottomrule
+\end{tabularx}}
+The values come from \code{memoryfile.xml}. The linker map reserves the remaining data space for the stack. No runtime stack high-water mark was measured. The HEX file includes text encoding and addressing overhead.
+
+\sub{3 \quad Results and limits}
+\textbf{Physical startup passed.} Jason Zhang confirmed programming the original project and entering the two-player game. No device readback was performed. Additional observations belong on page 2.
+
+\textbf{Host tests passed.} GCC ran 14 cases across rules, audio and six display configurations for both slot handling and round transitions. The supplemental input trace also passed. The diagnostic target linked with mock registers only.
+
+\note{These results use existing MPLAB artifacts. The separate automation environment returned Windows error 623 when starting XC16. It did not generate a new clean build. The build record can be checked with \code{python docs/validation/check_build.py} from a matching project.}
+
+\newpage
+\head{Hardware test sheet}
+Run the normal game on the same board. Mark each result after observation. Use P for pass, F for fail and leave untested rows blank. Save a copy with the test date, initials and video timestamps. Record the first difference for any failure.
+
+\begin{Form}
+\newcommand{\entry}[2]{\TextField[name=#1,width=#2,height=14pt,bordercolor={0.6 0.72 0.72},backgroundcolor={0.96 0.98 0.98},charsize=10pt]{}}
+\newcommand{\testrow}[2]{#1 & #2 & \entry{result#1}{.35in} & \entry{note#1}{1.12in}\\[8pt]}
+Tester \entry{tester}{1.2in}\quad Date \entry{date}{1.14in}\quad Firmware \code{628f40f}
+\par\medskip
+{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{4.15in}ll@{}}
+\toprule ID & Procedure and expected observation & P/F & Time / notes\\\midrule
+00 & Program the target and enter two-player play. & P & Team report\\[8pt]
+\testrow{01}{Power-cycle with sticks centered. Check for drift and unwanted shots.}
+\testrow{02}{Move both sticks to all limits. Each player stays in the correct half.}
+\testrow{03}{Hold a switch, then tap repeatedly. Verify one shot per press, energy use and refill.}
+\testrow{04}{Align two shots. Both disappear in a spark with no later damage.}
+\testrow{05}{Land four P1 hits. Check P2 health, disappearance, WIN and LOSE from each seat.}
+\testrow{06}{Repeat with P2 winning. Inspect letters, orientation and fireworks.}
+\testrow{07}{Time a no-hit round from start to PEACE. Enter the observed seconds. Target 30 s.}
+\testrow{08}{Release both switches, wait one second and press together. Check full reset and no stray shot.}
+\testrow{09}{Move and shoot together during music. Listen for effects and check for freezes or stale pixels.}
+\bottomrule
+\end{tabular*}}
+\sub{Evidence to keep}
+Capture a full assembly view, close-ups of the display and audio wiring, both win states and PEACE. Use continuous video for simultaneous input, sound, timing and restart. Keep a screenshot of the successful production build.
+
+Observations \entry{observations}{4.95in}
+\end{Form}
+\end{document}

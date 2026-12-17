@@ -12,15 +12,16 @@ Baseline for source comparison is feature/app-release at bba6061. Keep the previ
 
 ## Checks before flashing
 
-The host game and audio tests passed with python tests/app/run.py. The joystick reset harness passed with GCC without sanitizers. A mock-register link check covered the game, joystick, panel and display targets. These checks cannot validate device configuration, timing, wiring or actual LCD output.
+The host game and audio tests passed with python tests/app/run.py. The joystick reset harness passed with GCC without sanitizers. A mock-register link check covered the game, joystick, panel and display targets. These host checks cannot validate device configuration, timing, wiring or actual LCD output.
 
 ## PIC24 regression checklist
 
-Use the same board and wiring as the working build. Record the tested commit, tool versions, observations and tester. All rows below are pending on the refactored branch.
+Use the same board and wiring as the working build. Record the tested commit, tool versions, observations and tester. See the [628f40f test record](validation/README.md) for build evidence and the field sheet.
 
 | Check | Expected observation | Status |
 |---|---|---|
-| Clean and build SpaceDuel24.X, flash and power cycle with sticks centered | Successful build and startup, stable display and no unintended motion | Pending |
+| Build, program and start | Enter two-player play | Pass, team report and image verification |
+| Power cycle with sticks centered | Stable display and no unintended motion | Pending |
 | Move both sticks and fire while music plays | Correct players, movement limits, visible shots and audible effects during display updates | Pending |
 | Win once with each player | Four unblocked hits end a round, correct winner and readable WIN and LOSE letters from each side | Pending |
 | Time an idle round with a stopwatch | About 30 seconds to PEACE, no reset during the round | Pending |
