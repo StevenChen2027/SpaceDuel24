@@ -12,7 +12,7 @@
 | Static data bytes | 1,516 / 8,192 (18.51%) | MPLAB memoryfile.xml. Remaining 6,676 bytes are not a measured stack margin. |
 | Programmer | Detected | Windows enumerated MPLAB Snap. No target readback. |
 | Flash and startup | Pass, reported by Jason Zhang | The original project was programmed and entered two-player gameplay. |
-| Extended board checks | Open | Record each observation on page 2. Preserve the elapsed time, tester, failures and retests. |
+| Extended board checks | Open | Record each observation on page 3. Preserve the elapsed time, tester, failures and retests. |
 
 Build paths in the linker map identify XC16 2.10, MPLAB X 6.35 and PIC24F-GA-GB DFP 1.11.479. The image hash establishes file identity only. No new compilation in the automation environment was possible because Windows returned error 623 before XC16 started. Do not reuse these measurements for a changed firmware image.
 

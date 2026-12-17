@@ -2,7 +2,7 @@
 
 [Library.pdf](tex/Library.pdf) | [LaTeX](tex/Library.tex) | [HTML-friendly reference](../api.md) | [Hardware](../hardware/README.md) | [Test record](../validation/README.md)
 
-Pages 1–5 cover startup, the foreground loop, basic checks and the complete game. Pages 6–16 give 63 signatures with inputs, outputs and call sites. The game uses the public frame interface. Lower-level calls are illustrated separately so the production target stays unchanged.
+Pages 2–6 cover startup, the foreground loop, basic checks and the complete game. Pages 7–17 give 63 signatures with inputs, outputs and call sites. The game uses the public frame interface. Lower-level calls are illustrated separately so the production target stays unchanged.
 
 ## Advanced examples
 
