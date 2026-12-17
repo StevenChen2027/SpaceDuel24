@@ -202,3 +202,70 @@ and executable; none are added to the firmware. Timer1 remains the shared 1 ms
 clock, joystick polling remains 5 ms, and main's Timer2/Timer3 audio allocation
 is preserved. The team application main and both standalone demo files are
 unchanged. Physical checks remain Not run, not inferred from software passes.
+
+## Display review for PR #10 (2026-12-16)
+
+Tested the display changes based on f776c70 with GCC 14.2.0 (C99, warnings
+as errors). The app at fdf5bee uses eight projectile slots per player. Copy
+all eight active flags and coordinates per player, even across gaps. Rebuild
+all callers because the size of RendererFrame changed.
+
+| Check | Result | Evidence and remaining work |
+| --- | --- | --- |
+| Host framebuffer | Pass | Slot 7 alone for each player, all 16 shots, movement and pixel-exact cleanup. No full clear after initialization. |
+| Local host simulation | Pass | 500 frame comparisons per combination, diagonal motion across a shot, spark cleanup, two winner orientations, timeout and fireworks. Tested all three backgrounds with hearts and with the optional red bar. |
+| Cloud traffic | Host estimate | At 40 ms intervals over 30 s, clouds alone cost 915,876 bytes total, peak 3,276 per update (11 bytes/window plus 2/pixel). Both solid modes issued zero background writes. This excludes CPU time, ships and shots. |
+| Project and SPI | Pass on host | Parsed project XML. Linked pins, SPI, LCD and renderer against mock registers. Held SPIRBF low, checked timeout, CS release, suppressed writes and recovery after reinitialization. |
+| XC16 and link | Blocked | XC16 unavailable here. Target PIC24FJ64GA002, XC16 2.10, PIC24F-GA-GB_DFP 1.11.479. No target build or map yet. |
+| Board timing and flicker | Not run | PIC24 and ST7796S required. Follow the comparison below before closing #8 or #11. |
+
+### Repeat the slot regression from the repository root
+
+Use a temporary host entry point. Repeat with each background flag below and
+with both values of -DRENDERER_HP_BAR (default 0, optional bar 1).
+
+```sh
+tmp=$(mktemp -d)
+echo 'int renderer_slots_test(void); int main(void){return renderer_slots_test();}' > "$tmp/main.c"
+cc -std=c99 -Wall -Wextra -Werror code/display/renderer.c tests/display/renderer_slots.c "$tmp/main.c" -o "$tmp/slots" && "$tmp/slots"
+```
+
+RAM estimate assuming two-byte alignment and 16-bit int on target. A shot
+uses 6 B, a player 54 B and a caller frame 110 B (+48 B). Two scenes use
+360 B (+96 B) and 60 dirty rectangles use 480 B (+128 B). The capacity
+increase therefore costs 224 B static plus 48 B per caller frame. Both solid
+modes save 120 B of scene and rectangle storage compared with scrolling.
+The two temporary row buffers still use 192 B on the stack. These are partial
+estimates. Check the linked map and stack headroom with the app and ISRs.
+
+### Production and standalone builds
+
+- Open SpaceDuel24.X and Clean and Build after syncing. Check the three new
+  driver objects and renderer in the build log. The LCD includes the SPI
+  header relative to its source. No machine-specific include path is needed.
+- Only code/drivers/siqi_spi.c owns SPI1. The shared spi.c is empty at this
+  revision. Initialize Siqi_PinsInit, Siqi_SPI_Init, Siqi_ST7796_Init and
+  Renderer_Init in order. Check Siqi_SPI_HasError after display operations.
+  A timeout disables SPI1 and latches the fault. Report the fault to the app.
+  To recover, reinitialize SPI, LCD and renderer and submit a complete scene
+  from app state. Avoid an unbounded retry loop.
+- On this branch code/app/main.c, game.c and board/config_bits.c are empty.
+  The final link needs the application entry point. Integrate the game,
+  single Timer1 clock and configuration bits from the app work before board
+  validation. Record the XC16 log, memory report and any unresolved symbols.
+- Proposed exception to the local-only test rule for PR #10 only. Keep the
+  existing tests/display/main_display_test.c as a reproducible three-outcome
+  demo. It owns main, Timer1 and config bits. Use only in a separate local
+  project with the four display sources and include directories code/board,
+  code/drivers and code/display. Neither test file belongs in SpaceDuel24.X.
+
+### Board comparison
+
+Use default scrolling, then -DRENDERER_ENABLE_CLOUDS=0 for solid light blue,
+then -DRENDERER_WHITE_BACKGROUND=1 for solid white. White overrides clouds.
+Clean and rebuild each variant. Run the same 30 s sequence at the same clock
+with two moving ships and multiple shots. Time the full render step with a
+free diagnostic pin and logic analyzer or an independent timer. Record
+median and worst frame times and missed 40 ms demo deadlines per mode.
+Reverse diagonally across a shot and a cloud. Check for trails, HUD damage
+and flicker in both HUD modes. Repeat for both wins and timeout.
