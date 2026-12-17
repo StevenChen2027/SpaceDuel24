@@ -1,6 +1,6 @@
 # Audio integration
 
-[Public functions](../api.md#audio) · [Compilable examples](examples.md) · [Contributions and sources](../api.md#implementation-and-sources)
+[Library manual](README.md) · [Basic example](README.md#basic-example) · [Advanced example](README.md#advanced-example) · [Contributions and sources](../api.md#implementation-and-sources)
 
 ## Startup and timing
 
@@ -24,29 +24,13 @@ Call the [public API](../../code/audio/audio.h) from the foreground after succes
 | Clock changes to 3, 2 or 1 | Request `AUDIO_COUNTDOWN` once per change. |
 | Round ends | Clear all voices first. Play `AUDIO_TIMEOUT` at zero seconds, `AUDIO_EXPLOSION` for simultaneous elimination or `AUDIO_VICTORY` for a win. Skip other cues for that update. |
 
-The [mixer](../../code/audio/audio.c) fills free effect slots first. When both are busy, an incoming sound may replace the lowest-priority effect if its priority is at least as high. Equal slot priorities select the first slot. Rejected requests expire immediately.
-
-| Priority | Sounds |
-| --- | --- |
-| 4 | Victory, timeout, test tone |
-| 3 | Explosion, start cue |
-| 2 | Hit, countdown |
-| 1 | Player shots |
+Send each event once. If the [mixer](../../code/audio/audio.c) rejects a lower-priority sound, continue with the next game update. See [effect selection](README.md#effect-selection) for the two-slot replacement rule.
 
 At the default 100/100/50 settings, the music trim falls from 250/128 to 104/128 in about 3 ms when an effect starts. It recovers in about 12 ms after the last effect. A soft limiter compresses excursions beyond 100 counts from the midpoint. Playback advances while muted. Reset preserves volume and mute settings.
 
 ## Amplifier and speakers
 
-See the [system wiring diagrams](../resources.md#wiring-diagrams) for the signal path and physical pin numbers.
-
-The tuned build uses a 3.3 V PIC24 and a 5 V LM386 with common ground. The [LTspice model](../../hardware/audio/ltspice/Audio_Simulation.cir) uses the same parallel pairs as the board. Reported power covers both loads together. The PWM source and `RLEAK` exist only in the simulation.
-
-| Node | Tuned wiring |
-| --- | --- |
-| RB7 to LM386 pin 3 | 5.1 kΩ series resistor, 10 nF to ground, then 1 µF in series. Two parallel 100 kΩ resistors provide 50 kΩ in series with the input. Connect 2.2 kΩ from pin 3 to ground. |
-| LM386 supply | Connect pins 2 and 4 to ground and pin 6 to 5 V. Bypass pin 6 with 100 nF and 10 µF in parallel to ground. Leave pins 1, 7 and 8 open. |
-| Pin 5 to speakers | Connect the positive terminal of the 220 µF capacitor to pin 5. Its negative terminal feeds both 8 Ω speakers in parallel, with both returns grounded. The nominal combined load is 4 Ω. |
-| Pin 5 to ground | Connect 10 Ω and two 100 nF capacitors in series. |
+Use the [wiring diagrams](../resources.md#wiring-diagrams) to locate the pins and the [hardware table](README.md#hardware-and-setup) for component values. The two parallel speakers share the power reported by the [LTspice model](../../hardware/audio/ltspice/Audio_Simulation.cir). The PWM source and `RLEAK` exist only in the simulation.
 
 ## Bench checks
 
@@ -55,4 +39,4 @@ The tuned build uses a 3.3 V PIC24 and a 5 V LM386 with common ground. The [LTsp
 - **AUDIO-03/04** Fire both players, check the result cue and start a rematch. Verify that previous sounds end and the music restarts.
 - **MEM-01 / INT-01** Check the integrated XC16 memory map and stack margin. Measure amplifier clipping and supply current with the actual speakers.
 
-See [host tests and examples](README.md) and the [project test record](../testing.md). Host tests exercise mixer logic. Timing and amplifier behavior require measurements on the board.
+See [host tests and recordings](examples.md) and the [project test record](../testing.md). Host tests exercise mixer logic. Timing and amplifier behavior require measurements on the board.

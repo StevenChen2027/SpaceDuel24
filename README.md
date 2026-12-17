@@ -6,7 +6,7 @@ Each 30-second round starts after both joysticks calibrate. Player 1 controls th
 
 To play again, release both switches after the result appears. Wait one second, then press both switches together.
 
-[Wiring diagrams](docs/resources.md#wiring-diagrams) · [Audio integration](docs/audio/integration.md) · [Build and test results](docs/testing.md#integrated-game-validation)
+[Wiring diagrams](docs/resources.md#wiring-diagrams) · [Audio library](docs/audio/README.md) · [Build and test results](docs/testing.md#integrated-game-validation)
 
 ## 1. Project documents
 
@@ -15,7 +15,7 @@ Read these documents before adding or changing a module.
 | Document | What it explains | When to use it |
 | --- | --- | --- |
 | [Software Library Reference](docs/api.md) | Program flow, public functions, inputs and return values. | When reusing a module or tracing an event. |
-| [Audio Examples](docs/audio/examples.md) | Two complete PIC24 programs, from a speaker check to all eight effects. | When testing the library without the game. |
+| [Audio Library](docs/audio/README.md) | Wiring, all public functions and two complete PIC24 examples. | When reusing the mixer or testing the speakers. |
 | [Software Architecture](docs/architecture.md) | The purpose of each directory and file, the boundaries between modules, and the categories of interfaces they provide. | Before writing code or deciding where a function belongs. |
 | [Hardware Resources](docs/resources.md) | Chip pins, peripheral assignments, timers, interrupts, and memory and timing budgets. | Before changing wiring, peripheral settings, or hardware resources. |
 | [Testing](docs/testing.md) | Test steps, expected results, and the template for recording actual results. | Before integration and when preparing a pull request. |

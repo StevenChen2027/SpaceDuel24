@@ -2,7 +2,7 @@
 
 Space Duel 24 combines a four-voice synthesizer, two calibrated controls and an ST7796 display on a PIC24FJ64GA002. Each module can also serve a smaller project. Use the linked headers for the exact C types. The tables cover the inputs, outputs and state changes of each public function.
 
-[Audio](#audio) · [Board and input](#board-and-input) · [Display and SPI](#display-and-spi) · [Game and view](#game-and-view) · [Examples](audio/examples.md)
+[Audio](#audio) · [Board and input](#board-and-input) · [Display and SPI](#display-and-spi) · [Game and view](#game-and-view) · [Examples](audio/README.md#basic-example)
 
 ## Program flow
 
@@ -16,7 +16,7 @@ See the [application loop](../code/app/main.c), [wiring and pin map](resources.m
 
 ## Audio
 
-[Header](../code/audio/audio.h) · [Driver](../code/audio/audio.c) · [Hardware and events](audio/integration.md) · [Basic and advanced programs](audio/examples.md)
+[Header](../code/audio/audio.h) · [Driver](../code/audio/audio.c) · [Audio library manual](audio/README.md) · [Game events](audio/integration.md#game-events) · [Basic](audio/README.md#basic-example) · [Advanced](audio/README.md#advanced-example)
 
 Call the 11 device functions in the foreground. Initialize before playback. The driver owns Timer2, Timer3 and OC1. The board supplies the clock and maps the pin. No polling call is needed to generate sound.
 
@@ -26,7 +26,7 @@ Call the 11 device functions in the foreground. Initialize before playback. The 
 | `audio_reset()` | None | `void`. Stops all voices and restores the solo music gain. Retains volume and mute settings. |
 | `audio_start_music()` | `track`, currently `AUDIO_TRACK_BATTLE` | `void`. Starts or restarts the looping melody and bass. An unknown track has no effect. |
 | `audio_stop_music()` | None | `void`. Stops both music voices while active effects continue. |
-| `audio_play_effect()` | `effect`, one of the eight [sound IDs](audio/examples.md#effect-selection) | `bool`. True if accepted. False before initialization, for an invalid ID or when both slots have higher priority. There is no queue. |
+| `audio_play_effect()` | `effect`, one of the eight [sound IDs](audio/README.md#effect-selection) | `bool`. True if accepted. False before initialization, for an invalid ID or when both slots have higher priority. There is no queue. |
 | `audio_play_tone()` | `hz` 100–3000, `duration_ms` 1–5000 | `bool`. Requests a priority-4 sine tone. Returns false before initialization or for invalid arguments. |
 | `audio_set_master_volume()` | `percent`, 0–100 | `void`. Scales both groups. Default 100%. |
 | `audio_set_music_volume()` | `percent`, 0–100 | `void`. Scales melody and bass without restarting the track. Default 100%. |

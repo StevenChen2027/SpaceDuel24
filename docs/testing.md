@@ -283,7 +283,7 @@ Revision `9ee8b23` includes the clockwise PEACE banner from `f7b7c55`. Revision 
 | Result display | Pass | The old horizontal text check failed after rotation. The updated framebuffer test verified the centered 48 × 228 px banner, 12 px gaps and clear fireworks in three backgrounds with both HUD styles. Both win banners passed. |
 | Game and inputs | Pass | Eleven simulated rounds covered both winners, timeout, simultaneous elimination and timer rollover. The foreground test exercised all 16 shots and a held-button rematch. The maximum simulated poll gap was 5 ms. |
 | Audio | Pass | GCC checked the default gains, soft limiter and effect priorities. XC16 built the [standalone demo](../examples/audio/audio_demo.c) separately with warnings as errors. |
-| LTspice 26.0.2 | Pass | The 9.5 s averaged model produced 0.317 V RMS and 25.12 mW total across 4 Ω. Both [WAV files](audio/README.md#examples-and-recordings) matched the regenerated files byte for byte. A separate 1.28 ms switching run gave 62.5 kHz. |
+| LTspice 26.0.2 | Pass | The 9.5 s averaged model produced 0.317 V RMS and 25.12 mW total across 4 Ω. Both [WAV files](audio/examples.md#examples-and-recordings) matched the regenerated files byte for byte. A separate 1.28 ms switching run gave 62.5 kHz. |
 
 The LM386 model approximates electrical behavior. Board timing, clipping, load current and acoustic output still require [bench checks](audio/integration.md#bench-checks).
 
@@ -306,8 +306,8 @@ The LM386 model approximates electrical behavior. Board timing, clipping, load c
 ### Library reuse checks
 
 - Matched all 63 declarations in the ten public headers to [API entries](api.md), including the host-only mixer hook.
-- Compiled and linked the two [audio examples](audio/examples.md) separately for the PIC24FJ64GA002 with XC16 2.10, `-O1` and warnings treated as errors. The advanced example calls all 11 target functions and all eight effect IDs.
-- Used the real mixer and a simulated millisecond clock to check a one-second tone, priority rejection, mute, resume, timer rollover and the final return to silence. These checks exercise sample timing and logic on the host.
+- Compiled and linked the [basic](audio/README.md#basic-example) and [advanced](audio/README.md#advanced-example) audio examples separately for the PIC24FJ64GA002 with XC16 2.10, `-O1` and warnings treated as errors. The advanced example calls all 11 target functions and all eight effect IDs.
+- Used the real mixer and a simulated millisecond clock to check a one-second tone, priority rejection and replacement, mute, resume, timer rollover and the final return to silence. These checks exercise sample timing and logic on the host.
 
 ### Board checks
 
