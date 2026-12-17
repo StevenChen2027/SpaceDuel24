@@ -1,13 +1,13 @@
 # Testing
 
 > Current input validation: [2026-12-01 record](test-results/input-alignment-2026-12-01.md).
-> Software/mock results and physical checks are recorded separately. Test mains stay local.
+> Software/mock results and physical checks are recorded separately. Test entry points stay outside the firmware target.
 
 Use this document to define repeatable tests and record their results.
 
 Run module tests first, then test the modules together. Use the same test ID when repeating a test after a fix.
 
-The test list below is planned coverage. All actual results remain `Not run` until tested.
+The tables define planned coverage. See [integrated game validation](#integrated-game-validation) for the current build and pending board checks.
 
 ## 1. Test rules
 
@@ -153,7 +153,8 @@ Add a row after each recorded test run.
 
 | Date | Test ID | Commit | Status | Evidence or record |
 | --- | --- | --- | --- | --- |
-| — | — | — | Not run | — |
+| 2026-12-16 | Integrated production build and host regressions | `80cacf1` | Pass | [Validation](#integrated-game-validation) |
+| 2026-12-16 | Integrated board and timing checks | `80cacf1` | Not run | [Bench checklist](#integrated-game-validation) |
 
 Keep evidence under `docs/test-results/` when needed. Use filenames that include the test ID and date.
 
@@ -249,10 +250,8 @@ estimates. Check the linked map and stack headroom with the app and ISRs.
   A timeout disables SPI1 and latches the fault. Report the fault to the app.
   To recover, reinitialize SPI, LCD and renderer and submit a complete scene
   from app state. Avoid an unbounded retry loop.
-- On this branch code/app/main.c, game.c and board/config_bits.c are empty.
-  The final link needs the application entry point. Integrate the game,
-  single Timer1 clock and configuration bits from the app work before board
-  validation. Record the XC16 log, memory report and any unresolved symbols.
+- The original display-only review preceded integration. The game target now links `main.c`, `game.c`, `view.c` and `config_bits.c` with a single Timer1 service in `board.c`.
+
 - Proposed exception to the local-only test rule for PR #10 only. Keep the
   existing tests/display/main_display_test.c as a reproducible three-outcome
   demo. It owns main, Timer1 and config bits. Use only in a separate local
@@ -270,23 +269,31 @@ median and worst frame times and missed 40 ms demo deadlines per mode.
 Reverse diagonally across a shot and a cloud. Check for trails, HUD damage
 and flicker in both HUD modes. Repeat for both wins and timeout.
 
-## Combined app check (2026-12-16)
+## Integrated game validation
 
-Integration of Xu's 5f28482 (includes fdf5bee) with display 010ff0f.
-Keep main's existing audio examples, hardware assets and tests. Use only
-siqi_spi.c for the LCD. The app owns main and board.c owns Timer1.
-The display callback may service input and advance gameplay during transfers.
-It must never start a second draw. view.c snapshots both players before drawing.
+On 2026-12-16, revision `80cacf1` combined the game loop at `5f28482` with the updated display driver from `010ff0f`. The foreground callback may service input and advance the match during LCD transfers. Only the outer loop draws frames.
 
-- Pass on GCC 9.5.0, C99, warnings as errors: eight-slot display regression,
+### Earlier host checks
+
+- GCC 9.5.0 with C99 and warnings as errors passed the eight-slot display regression,
   game timing across wrap, energy, both winners, cancellation and boundaries.
-- Pass in a local foreground harness with simulated time, ADC and LCD,
-  AUDIO_HOST_TEST and the real joystick, game, view and renderer code:
-  start centered near tick 60000, wait for PEACE, release both buttons,
-  press both after the one-second delay, verify no carried shot, then fire
-  four P1 shots 500 ms apart. P1 wins and the result appears.
-- XC16 blocked by a Windows DLL startup error. Hardware not run. Clean
-  and build SpaceDuel24.X, inspect memory and verify one Timer1 ISR,
-  OC1 on RP7, both stick directions, audio timing and #6/#8/#11.
-  Inspect Siqi_SPI_HasError() if the LCD stops updating. No automatic
-  SPI recovery in this build. Measure real frame time before claiming 25 fps.
+- A foreground harness used simulated time, ADC and LCD with `AUDIO_HOST_TEST`. Starting near tick 60000, the game reached PEACE and restarted after release and a second press. No shot carried over. Four P1 shots 500 ms apart produced a P1 win.
+
+### Production build and host regressions
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| XC16 production build | Pass | MPLAB X 6.35 makefile, XC16 2.10, PIC24F-GA-GB_DFP 1.11.479, `-O1`. A fresh build produced the ELF and HEX. The command line skipped missing IDE flag stamps. |
+| Link map | Pass | 18,738 bytes of program memory and 1,548 bytes of static data. One entry point, one Timer1 ISR and one Timer3 ISR. Runtime stack peak remains unmeasured. |
+| GCC 13.2.0 host tests | Pass | Joystick fire reset, mixer and eight-slot renderer in scrolling, solid and white modes. |
+| Local game harness | Pass | Eleven rounds covered clock rollover, timeout, wins, simultaneous elimination, shot rejection, clashes and reset. |
+| Local foreground harness | Pass | Simulated inputs and SPI exercised all 16 shots, result transitions and a rematch with held buttons. The SPI stub always succeeded. |
+
+### Board checks
+
+**Not run on this revision.** Use the [wiring diagrams](resources.md#wiring-diagrams) and the production build.
+
+1. Center both sticks at startup. Verify each axis, independent fire, shot cancellation and sound during simultaneous input.
+2. Check both winners, timeout and simultaneous elimination. Release both buttons after the banner appears. Press both after one second and check that the new round starts without a carried shot.
+3. Measure the Timer1 tick, OC1 carrier on pin 16, worst Timer3 runtime and actual frame intervals under load. Check the peak stack depth.
+4. Check `Siqi_SPI_HasError()` if the screen stops updating. A timeout latches the fault. The application does not automatically reinitialize SPI or the display.
