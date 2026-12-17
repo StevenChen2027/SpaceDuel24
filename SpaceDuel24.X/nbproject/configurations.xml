@@ -14,16 +14,15 @@
       <logicalFolder name="board" displayName="board" projectFiles="true">
         <itemPath>../code/board/board.h</itemPath>
         <itemPath>../code/board/pinmap.h</itemPath>
-        <itemPath>../code/board/siqi_pins.h</itemPath>
       </logicalFolder>
       <logicalFolder name="display" displayName="display" projectFiles="true">
         <itemPath>../code/display/renderer.h</itemPath>
-        <itemPath>../code/display/siqi_st7796.h</itemPath>
+        <itemPath>../code/display/st7796.h</itemPath>
         <itemPath>../code/display/graphics_assets.h</itemPath>
       </logicalFolder>
       <logicalFolder name="drivers" displayName="drivers" projectFiles="true">
         <itemPath>../code/drivers/adc.h</itemPath>
-        <itemPath>../code/drivers/siqi_spi.h</itemPath>
+        <itemPath>../code/drivers/spi.h</itemPath>
       </logicalFolder>
       <logicalFolder name="joystick" displayName="joystick" projectFiles="true">
         <itemPath>../code/joystick/joystick.h</itemPath>
@@ -53,15 +52,14 @@
       <logicalFolder name="board" displayName="board" projectFiles="true">
         <itemPath>../code/board/board.c</itemPath>
         <itemPath>../code/board/config_bits.c</itemPath>
-        <itemPath>../code/board/siqi_pins.c</itemPath>
       </logicalFolder>
       <logicalFolder name="display" displayName="display" projectFiles="true">
         <itemPath>../code/display/renderer.c</itemPath>
-        <itemPath>../code/display/siqi_st7796.c</itemPath>
+        <itemPath>../code/display/st7796.c</itemPath>
       </logicalFolder>
       <logicalFolder name="drivers" displayName="drivers" projectFiles="true">
         <itemPath>../code/drivers/adc.c</itemPath>
-        <itemPath>../code/drivers/siqi_spi.c</itemPath>
+        <itemPath>../code/drivers/spi.c</itemPath>
       </logicalFolder>
       <logicalFolder name="joystick" displayName="joystick" projectFiles="true">
         <itemPath>../code/joystick/joystick.c</itemPath>

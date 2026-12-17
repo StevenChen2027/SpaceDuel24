@@ -68,3 +68,7 @@ All setup guides, team policies, and environment documentation are hosted direct
 6. For a board test, check the [pin map](docs/resources.md#1-chip-pin-allocation), select the connected programmer and use **Make and Program Device**. Keep both sticks centered with the switches released during startup.
 
 The shared project targets the integrated game. The standalone audio and display examples have their own entry points and must be built separately. When adding or moving a source file, use a relative path and commit the shared MPLAB project configuration with the change.
+
+## Maintaining the firmware
+
+Generate the firmware reference with **doxygen Doxyfile.app**. Run **python tests/app/run.py** for the host regressions. Use [standalone targets](docs/interfaces.md#standalone-targets) when testing an individual device. See the [migration and hardware checklist](docs/refactor.md) before flashing this branch.

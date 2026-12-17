@@ -16,12 +16,14 @@ void game_init(Game *g, uint16_t now)
     int i;
     memset(g, 0, sizeof(*g));
     g->start = g->last = now;
-    g->seconds = ROUND_MS / 1000u;
+    g->seconds = GAME_ROUND_MS / 1000u;
     for (i = 0; i < 2; i++)
     {
-        g->p[i].x = 136;
-        g->p[i].y = i == 0 ? 380 : 52;
-        g->p[i].hp = g->p[i].energy = 100;
+        g->p[i].x = (GAME_FIELD_LEFT + GAME_FIELD_RIGHT - GAME_SHIP_SIZE) / 2;
+        g->p[i].y = i == 0 ? GAME_FIELD_BOTTOM - GAME_SPAWN_INSET - GAME_SHIP_SIZE
+                           : GAME_FIELD_TOP + GAME_SPAWN_INSET;
+        g->p[i].energy = GAME_MAX_ENERGY;
+        g->p[i].hp = GAME_MAX_HP;
     }
 }
 
@@ -50,17 +52,17 @@ static void fire(Game *g, int i)
 {
     Player *p = &g->p[i];
     int k;
-    if (p->energy < COST)
+    if (p->energy < GAME_SHOT_COST)
         return;
-    for (k = 0; k < SHOTS; k++)
+    for (k = 0; k < GAME_MAX_BULLETS; k++)
     {
         Bullet *b = &g->b[i][k];
         if (b->active)
             continue;
-        b->x = p->x + (SHIP - SIZE) / 2;
-        b->y = i == 0 ? p->y - SIZE : p->y + SHIP;
+        b->x = p->x + (GAME_SHIP_SIZE - GAME_BULLET_SIZE) / 2;
+        b->y = i == 0 ? p->y - GAME_BULLET_SIZE : p->y + GAME_SHIP_SIZE;
         b->active = true;
-        p->energy -= COST;
+        p->energy -= GAME_SHOT_COST;
         g->accepted[i]++;
         return;
     }
@@ -75,22 +77,22 @@ static void fire(Game *g, int i)
 static void collide(Game *g)
 {
     int i, j;
-    for (i = 0; i < SHOTS; i++)
+    for (i = 0; i < GAME_MAX_BULLETS; i++)
     {
         Bullet *a = &g->b[0][i];
         if (!a->active)
             continue;
-        for (j = 0; j < SHOTS; j++)
+        for (j = 0; j < GAME_MAX_BULLETS; j++)
         {
             Bullet *b = &g->b[1][j];
             if (!b->active)
                 continue;
-            if (a->x < b->x + SIZE && b->x < a->x + SIZE && a->y < b->y + SIZE &&
-                b->y < a->y + SIZE)
+            if (a->x < b->x + GAME_BULLET_SIZE && b->x < a->x + GAME_BULLET_SIZE &&
+                a->y < b->y + GAME_BULLET_SIZE && b->y < a->y + GAME_BULLET_SIZE)
             {
-                Spark *s = &g->spark[g->clashes % SHOTS];
-                s->x = (a->x + b->x + SIZE) / 2;
-                s->y = (a->y + b->y + SIZE) / 2;
+                Spark *s = &g->spark[g->clashes % GAME_MAX_BULLETS];
+                s->x = (a->x + b->x + GAME_BULLET_SIZE) / 2;
+                s->y = (a->y + b->y + GAME_BULLET_SIZE) / 2;
                 g->clashes++;
                 a->active = b->active = false;
                 break;
@@ -100,16 +102,16 @@ static void collide(Game *g)
     for (i = 0; i < 2; i++)
     {
         Player *target = &g->p[1 - i];
-        for (j = 0; j < SHOTS; j++)
+        for (j = 0; j < GAME_MAX_BULLETS; j++)
         {
             Bullet *b = &g->b[i][j];
             if (!b->active)
                 continue;
-            if (b->x < target->x + SHIP && target->x < b->x + SIZE && b->y < target->y + SHIP &&
-                target->y < b->y + SIZE)
+            if (b->x < target->x + GAME_SHIP_SIZE && target->x < b->x + GAME_BULLET_SIZE &&
+                b->y < target->y + GAME_SHIP_SIZE && target->y < b->y + GAME_BULLET_SIZE)
             {
                 b->active = false;
-                target->hp = limit(target->hp - DAMAGE, 0, 100);
+                target->hp = limit(target->hp - GAME_HIT_DAMAGE, 0, GAME_MAX_HP);
                 g->hits[i]++;
             }
         }
@@ -135,27 +137,29 @@ static void step(Game *g, Input in[2])
     for (i = 0; i < 2; i++)
     {
         Player *p = &g->p[i];
-        int top = i == 0 ? 240 : 28;
-        int bottom = i == 0 ? 452 : 240;
-        p->x = limit(p->x + in[i].x * 4 / 100, 24, 296 - SHIP);
-        p->y = limit(p->y + in[i].y * 4 / 100, top, bottom - SHIP);
+        int top = i == 0 ? GAME_FIELD_CENTER : GAME_FIELD_TOP;
+        int bottom = i == 0 ? GAME_FIELD_BOTTOM : GAME_FIELD_CENTER;
+        p->x = limit(p->x + in[i].x * GAME_PLAYER_SPEED / GAME_AXIS_MAX, GAME_FIELD_LEFT,
+                     GAME_FIELD_RIGHT - GAME_SHIP_SIZE);
+        p->y = limit(p->y + in[i].y * GAME_PLAYER_SPEED / GAME_AXIS_MAX, top,
+                     bottom - GAME_SHIP_SIZE);
         if (in[i].fire)
             fire(g, i);
         in[i].fire = false;
-        p->energy = limit(p->energy + REGEN, 0, 100);
+        p->energy = limit(p->energy + GAME_ENERGY_REGEN, 0, GAME_MAX_ENERGY);
     }
     collide(g);
-    for (d = 0; d < SPEED && g->result == PLAY; d++)
+    for (d = 0; d < GAME_BULLET_SPEED && g->result == PLAY; d++)
     {
         for (i = 0; i < 2; i++)
         {
-            for (k = 0; k < SHOTS; k++)
+            for (k = 0; k < GAME_MAX_BULLETS; k++)
             {
                 Bullet *b = &g->b[i][k];
                 if (!b->active)
                     continue;
                 b->y += i == 0 ? -1 : 1;
-                if (b->y < 28 || b->y + SIZE > 452)
+                if (b->y < GAME_FIELD_TOP || b->y + GAME_BULLET_SIZE > GAME_FIELD_BOTTOM)
                     b->active = false;
             }
         }
@@ -168,17 +172,17 @@ void game_update(Game *g, uint16_t now, Input in[2])
     uint16_t elapsed = (uint16_t)(now - g->start);
     if (g->result != PLAY)
         return;
-    if (elapsed >= ROUND_MS)
+    if (elapsed >= GAME_ROUND_MS)
     {
         g->seconds = 0;
         g->result = PEACE;
         return;
     }
     /* Round up so the last fraction of a second still displays 01. */
-    g->seconds = (ROUND_MS - elapsed + 999u) / 1000u;
+    g->seconds = (GAME_ROUND_MS - elapsed + 999u) / 1000u;
     /* Advance at most once per call. Late frames skip missed movement. The clock never depends
      * on frame count. */
-    if ((uint16_t)(now - g->last) >= STEP_MS)
+    if ((uint16_t)(now - g->last) >= GAME_STEP_MS)
     {
         g->last = now;
         step(g, in);

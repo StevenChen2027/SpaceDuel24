@@ -1,8 +1,7 @@
 /* AI-assisted panel example. Replace production main in a separate target. */
 #include "../../code/board/board.h"
-#include "../../code/board/siqi_pins.h"
-#include "../../code/drivers/siqi_spi.h"
-#include "../../code/display/siqi_st7796.h"
+#include "../../code/drivers/spi.h"
+#include "../../code/display/st7796.h"
 
 volatile uint8_t panel_fault;
 

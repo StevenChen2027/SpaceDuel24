@@ -1,3 +1,9 @@
+/**
+ * @file audio.c
+ * @brief Music and effects using Timer2, OC1 and Timer3. Implementation.
+ * @details See docs/architecture.md and docs/resources.md for integration boundaries.
+ * @note AI-assisted documentation and refactoring. See docs/contributions.md.
+ */
 /* SpaceDuel24 four-voice, allocation-free audio synthesizer.
  * AI-assisted draft; see docs/audio/integration.md for ownership and validation.
  * PIC24: Timer2/OC1 emit 62.5 kHz PWM; Timer3 computes one sample every 80 us.

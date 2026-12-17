@@ -1,5 +1,11 @@
+/**
+ * @file renderer.c
+ * @brief Scene composition, HUD and timed effects. Implementation.
+ * @details See docs/architecture.md and docs/resources.md for integration boundaries.
+ * @note AI-assisted documentation and refactoring. See docs/contributions.md.
+ */
 #include "renderer.h"
-#include "siqi_st7796.h"
+#include "st7796.h"
 #include "graphics_assets.h"
 #include <string.h>
 

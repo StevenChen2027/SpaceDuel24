@@ -67,7 +67,7 @@ The device provides 8 KB SRAM, five 16-bit timers, five output compare channels,
 | Resource | Project use | Configuration location | Status |
 | --- | --- | --- | --- |
 | ADC1 | Sample the four joystick axes | `code/drivers/adc.c` | Assigned |
-| SPI1 | TFT communication | `code/drivers/siqi_spi.c` | Assigned |
+| SPI1 | TFT communication | `code/drivers/spi.c` | Assigned |
 | SPI2 | Spare | TBD if used | Unassigned |
 | UART1 | Optional serial debug output | Add `code/drivers/uart.c/.h` if needed | Reserved |
 | UART2 | Spare | TBD if used | Unassigned |
@@ -77,7 +77,7 @@ The device provides 8 KB SRAM, five 16-bit timers, five output compare channels,
 | IC1–IC5 | Spare | TBD if used | Unassigned |
 | External / change notification interrupts | Fire switches use polling | TBD if needed | Unassigned |
 
-[pinmap.h](../code/board/pinmap.h) defines joystick pins and ADC channels. [siqi_pins.c](../code/board/siqi_pins.c) maps SPI1. [board.c](../code/board/board.c) maps OC1 and initializes the input adapter.
+[pinmap.h](../code/board/pinmap.h) defines joystick pins and ADC channels. [board.c](../code/board/board.c) maps SPI1. [board.c](../code/board/board.c) maps OC1 and initializes the input adapter.
 
 ## 3. Clock and configuration bits
 
@@ -85,8 +85,8 @@ The device provides 8 KB SRAM, five 16-bit timers, five output compare channels,
 | --- | --- | --- |
 | Instruction frequency | Nominal 16 MHz, `RCDIV = 0`. Wait for PLL lock before starting Timer1. | `code/board/board.c` and `board.h` |
 | Oscillator | FRCPLL, primary oscillator disabled | `code/board/config_bits.c` |
-| Analog inputs | AN0, AN1, AN4 and AN5. Set only AN12 to digital for TFT reset during display setup. | `code/board/board.c` and `siqi_pins.c` |
-| PPS | RP8 and RP9 for SPI1, then RP7 for OC1. Separate unlock cycles require `IOL1WAY = OFF`. | `code/board/siqi_pins.c`, `board.c` and `config_bits.c` |
+| Analog inputs | AN0, AN1, AN4 and AN5. Set only AN12 to digital for TFT reset during display setup. | `code/board/board.c` and `board.c` |
+| PPS | RP8 and RP9 for SPI1, then RP7 for OC1. Separate unlock cycles require `IOL1WAY = OFF`. | `code/board/board.c`, `board.c` and `config_bits.c` |
 | Debug | PGx1, JTAG disabled | `code/board/config_bits.c` |
 
 When `FCY` changes, recalculate timer periods, SPI speed, PWM settings, and software delays.
@@ -110,7 +110,7 @@ Timer1 wraps its 16-bit millisecond count every 65.536 s. The foreground uses un
 | --- | --- | --- | --- |
 | Timer1 | Advance the shared timestamp | `code/board/board.c` | 4 |
 | ADC1 | Polling | `code/drivers/adc.c` | Disabled |
-| SPI1 | Polling | `code/drivers/siqi_spi.c` | Disabled |
+| SPI1 | Polling | `code/drivers/spi.c` | Disabled |
 | Timer2 / OC1 | Hardware PWM | `code/audio/audio.c` | Disabled |
 | Timer3 | Mix one sample and update OC1 duty cycle | `code/audio/audio.c` | 3 |
 | UART1 RX/TX | Decide if serial logging is added | Future UART driver | TBD |

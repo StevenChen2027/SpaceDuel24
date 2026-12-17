@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <string.h>
 #include "../../code/display/renderer.h"
-#include "../../code/display/siqi_st7796.h"
+#include "../../code/display/st7796.h"
 #include "../../code/display/graphics_assets.h"
 
 #if RENDERER_SHOTS != 8

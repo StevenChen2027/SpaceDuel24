@@ -1,15 +1,19 @@
+/**
+ * @file st7796.c
+ * @brief ST7796 commands and pixel transfers. Implementation.
+ * @details See docs/architecture.md and docs/resources.md for integration boundaries.
+ * @note AI-assisted documentation and refactoring. See docs/contributions.md.
+ */
 /* ST7796S-only commands and pixel streaming. No board/PPS/SPI register setup. */
 #ifndef FCY
 #define FCY 16000000UL
 #endif
 #include <xc.h>
 #include <libpic30.h>
-#include "siqi_st7796.h"
-#include "../drivers/siqi_spi.h"
+#include "st7796.h"
+#include "../drivers/spi.h"
 
-#define LCD_CS  _LATB10
-#define LCD_DC  _LATB11
-#define LCD_RST _LATB12
+#include "../board/pinmap.h"
 
 static void (*service_hook)(void);
 

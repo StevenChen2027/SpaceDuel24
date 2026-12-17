@@ -31,7 +31,7 @@ A failed ADC read clears movement and pending fire. The game clock and existing 
 | `code/joystick/joystick.h` | Raw sample and processed input types. | Initialize or calibrate a controller, update from a sample, and return X/Y direction and a fire event |
 | `code/display/renderer.c` | Map game coordinates to screen pixels. Draw the field, ships, bullets, timer, bars, and result screen. Track areas that need to be redrawn. | Implements drawing from the current game state |
 | `code/display/renderer.h` | Renderer entry points and any data needed by its caller. | Initialize the view and render a game update |
-| `code/display/siqi_st7796.c` and `siqi_st7796.h` | Send LCD commands and pixel data through SPI1. | Register the foreground service callback with `Siqi_ST7796_SetService()` |
+| `code/display/st7796.c` and `st7796.h` | Send LCD commands and pixel data through SPI1. | Register the foreground service callback with `Siqi_ST7796_SetService()` |
 | `code/display/graphics_assets.h` | Display assets such as sprite bitmaps, character shapes, and color definitions. | Asset data for display code |
 | `code/audio/audio.c` | Note sequences, sound selection, playback timing, and OC/PWM control while audio is its only user. | Implements background music and sound effects |
 | `code/audio/audio.h` | Audio event types and public functions. | Initialize audio and request sounds from the foreground |
@@ -41,22 +41,22 @@ A failed ADC read clears movement and pending fire. The game clock and existing 
 | File | What goes here | Interface |
 | --- | --- | --- |
 | `code/drivers/adc.c` and `adc.h` | ADC peripheral setup, channel selection, and sample reads. | Initialize the ADC and return raw readings for a requested channel |
-| `code/drivers/siqi_spi.c` and `siqi_spi.h` | SPI peripheral setup and transfers. | Initialize the bus and send bytes or a block of data |
+| `code/drivers/spi.c` and `spi.h` | SPI peripheral setup and transfers. | Initialize the bus and send bytes or a block of data |
 
 ### Driver Layer Design Rules & Contracts
 
 1. **Strict Hardware Abstraction (Zero Game Logic)**:
    - Drivers must remain 100% reusable and decoupled from game mechanics.
    - `adc.c` samples analog channels and returns raw 10-bit integer readings (`0` to `1023`). Do not place joystick deadzone filters, sensitivity scaling, or center calibration logic here (handled exclusively by `code/joystick/joystick.c`).
-   - `siqi_spi.c` strictly manages the SPI bus state, clock timing, and byte/buffer transmissions. Keep ST7796 commands in the LCD driver and drawing logic in the renderer.
+   - `spi.c` strictly manages the SPI bus state, clock timing, and byte/buffer transmissions. Keep ST7796 commands in the LCD driver and drawing logic in the renderer.
 
 2. **Downstream-Only Dependency**:
-   - Driver implementations (`.c`) may only `#include` their matching public header (`adc.h`, `siqi_spi.h`), `"board/pinmap.h"`, toolchain headers (`<xc.h>`), and standard C library headers (`<stdint.h>`, `<stdbool.h>`).
+   - Driver implementations (`.c`) may only `#include` their matching public header (`adc.h`, `spi.h`), `"board/pinmap.h"`, toolchain headers (`<xc.h>`), and standard C library headers (`<stdint.h>`, `<stdbool.h>`).
    - Drivers must **never** `#include` subsystem headers (`joystick.h`, `renderer.h`, `audio.h`) or application headers (`game.h`).
 
 3. **Subsystem Ownership**:
    - **`code/drivers/adc.*`**: The board adapter reads four analog axes and passes samples to the joystick module.
-   - **`code/drivers/siqi_spi.*`**: The ST7796 driver owns SPI1 transfers. A timeout latches an error until SPI is initialized again.
+   - **`code/drivers/spi.*`**: The ST7796 driver owns SPI1 transfers. A timeout latches an error until SPI is initialized again.
    - *Note on Audio*: Audio tone generation utilizes the PIC24 Output Compare peripheral (OC1 via Timer2 PWM per `docs/resources.md`) and is encapsulated directly within `code/audio/audio.c` without requiring a standalone driver file.
 
 ## 4. Board setup
@@ -65,7 +65,6 @@ A failed ADC read clears movement and pending fire. The game clock and existing 
 | --- | --- | --- |
 | `code/board/pinmap.h` | Named pins, ADC channels, and peripheral assignments for this board. | Shared pin and channel definitions |
 | `code/board/board.c` and `board.h` | Startup clock, GPIO directions, analog and digital pin modes, PPS setup, and the shared time base. | Board initialization and a way to read elapsed time |
-| `code/board/siqi_pins.c` | Configure the ST7796 control pins and map SPI1 to RP8 and RP9. | `Siqi_PinsInit()` |
 | `code/board/config_bits.c` | PIC24 configuration pragmas, defined in one place. | Build-time chip settings |
 
 Keep the shared pin, timer, and interrupt assignments in [Hardware Resources](resources.md).
@@ -103,3 +102,9 @@ Put public declarations in the module header and keep internal helpers in the so
 ## Development guides
 
 See the [SpaceDuel24 Wiki](https://github.com/humgzan/SpaceDuel24/wiki) for setup, team workflow, and MPLAB X instructions. Keep module responsibilities and interface agreements in this document.
+
+## Board ownership
+
+The production board directory contains four files. pinmap.h assigns input channels, display GPIO, audio routing and PPS values. board.c configures the clock, Timer1, controller adapter, TFT pins and OC1 routing. board.h exposes the public calls. config_bits.c owns the oscillator and PPS configuration. Each PPS initialization preserves the other peripheral mappings. The two independent PPS writes rely on IOL1WAY being off.
+
+Keep the original Siqi function names for existing callers. Include board.h for Siqi_PinsInit, drivers/spi.h for byte transfers and display/st7796.h for panel operations. The renderer owns pixels. The view owns conversion of a match to one immutable frame. Neither determines the collision outcome.

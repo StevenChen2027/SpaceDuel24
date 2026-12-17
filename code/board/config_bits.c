@@ -1,5 +1,9 @@
-/* Application configuration for the PIC24FJ64GA002. Keep the independent
- * joystick demo and its FRC-only configuration outside this target. */
+/**
+ * @file config_bits.c
+ * @brief Production oscillator, PPS and debug configuration. Implementation.
+ * @details See docs/architecture.md and docs/resources.md for integration boundaries.
+ * @note AI-assisted documentation and refactoring. See docs/contributions.md.
+ */
 #include <xc.h>
 #pragma config FNOSC = FRCPLL, POSCMOD = NONE, IESO = OFF
 #pragma config FCKSM = CSDCMD, GCP = OFF, GWRP = OFF

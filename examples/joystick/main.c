@@ -6,9 +6,7 @@
  * TEAM INTEGRATION: replace this test entry point with the game's main.
  * board_inputs_init/poll and joystick_get_player/take_fire are the reusable
  * interfaces. Supply actual FCY and the shared millisecond timestamp.
- * Test clock settings live in board/config_bits.c. This test's Timer1 ISR
- * must be replaced by the team's single shared time base during integration.
- *
+ * Use the production board clock, Timer1 ISR and configuration bits.
  * Watch player1Input/player2Input, inputError and the consume flags below.
  * Legacy P1 Watch names are retained. firePressed now means a queued shot
  * is pending, so it stays set until the game consumes the event.
@@ -16,10 +14,9 @@
  */
 #include <stdint.h>
 #include <xc.h>
-#include "../board/board.h"
+#include "../../code/board/board.h"
 
 static JoystickState inputs;
-static volatile uint16_t testMilliseconds;
 
 volatile JoystickPlayerInput player1Input;
 volatile JoystickPlayerInput player2Input;
@@ -32,42 +29,23 @@ volatile int16_t speedX, speedY;
 volatile uint16_t firePressed;
 volatile uint32_t firePressCount;
 
-// TEST ONLY: 16-bit tick is atomic to read on this 16-bit MCU.
-void __attribute__((interrupt, no_auto_psv)) _T1Interrupt(void)
-{
-    IFS0bits.T1IF = 0;
-    ++testMilliseconds;
-}
-
-static void startTestTimer(void)
-{
-    T1CON = 0;
-    T1CONbits.TCKPS = 1;
-    TMR1 = 0;
-    PR1 = 499;  // Test FCY = 4 MHz, prescaler 1:8, tick = 1 ms.
-    IFS0bits.T1IF = 0;
-    IPC0bits.T1IP = 4;
-    IEC0bits.T1IE = 1;
-    T1CONbits.TON = 1;
-}
-
 int main(void)
 {
     JoystickConfig config;
     JoystickPlayerInput p1, p2;
     uint16_t lastSampleMs = 0;
 
+    board_clock_init();
     joystick_default_config(&config);
     // Set config.centerSamples = 0 here to use fixed calibration centers.
-    if (!board_inputs_init(&inputs, &config, 4000000ul, 0u)) {
+    if (!board_inputs_init(&inputs, &config, BOARD_FCY_HZ, board_millis())) {
         inputError = 1;
         for (;;) {
             Nop();  // INIT ERROR BREAKPOINT.
         }
     }
-    startTestTimer();
     for (;;) {
-        uint16_t nowMs = testMilliseconds;
+        uint16_t nowMs = board_millis();
         if (nowMs == lastSampleMs) {
             continue;
         }

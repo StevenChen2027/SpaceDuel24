@@ -77,7 +77,7 @@ To port input handling, keep [joystick.c](../code/joystick/joystick.c) and suppl
 
 ## Display and SPI
 
-[Display pins](../code/board/siqi_pins.h) · [SPI](../code/drivers/siqi_spi.h) · [ST7796](../code/display/siqi_st7796.h) · [Renderer](../code/display/renderer.h)
+[Display pins](../code/board/board.h) · [SPI](../code/drivers/spi.h) · [ST7796](../code/display/st7796.h) · [Renderer](../code/display/renderer.h)
 
 For reuse, initialize the board clock, then call `Siqi_PinsInit()`, `Siqi_SPI_Init()`, `Siqi_ST7796_Init()` and `Renderer_Init()` in order. Use foreground calls only. Follow `code/app/view.c` to capture a complete frame before drawing so input servicing cannot change it mid-transfer.
 

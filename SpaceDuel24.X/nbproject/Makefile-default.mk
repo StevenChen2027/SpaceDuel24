@@ -51,17 +51,17 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=../code/app/game.c ../code/app/view.c ../code/app/main.c ../code/audio/audio.c ../code/board/board.c ../code/board/config_bits.c ../code/board/siqi_pins.c ../code/display/renderer.c ../code/display/siqi_st7796.c ../code/drivers/adc.c ../code/drivers/siqi_spi.c ../code/joystick/joystick.c
+SOURCEFILES_QUOTED_IF_SPACED=../code/app/game.c ../code/app/view.c ../code/app/main.c ../code/audio/audio.c ../code/board/board.c ../code/board/config_bits.c ../code/display/renderer.c ../code/display/st7796.c ../code/drivers/adc.c ../code/drivers/spi.c ../code/joystick/joystick.c
 
 # Object Files Quoted if spaced
-OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/_ext/1425171858/game.o ${OBJECTDIR}/_ext/1425171858/view.o ${OBJECTDIR}/_ext/1425171858/main.o ${OBJECTDIR}/_ext/504552675/audio.o ${OBJECTDIR}/_ext/505294835/board.o ${OBJECTDIR}/_ext/505294835/config_bits.o ${OBJECTDIR}/_ext/505294835/siqi_pins.o ${OBJECTDIR}/_ext/1876839055/renderer.o ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o ${OBJECTDIR}/_ext/2125438744/adc.o ${OBJECTDIR}/_ext/2125438744/siqi_spi.o ${OBJECTDIR}/_ext/1124241679/joystick.o
-POSSIBLE_DEPFILES=${OBJECTDIR}/_ext/1425171858/game.o.d ${OBJECTDIR}/_ext/1425171858/view.o.d ${OBJECTDIR}/_ext/1425171858/main.o.d ${OBJECTDIR}/_ext/504552675/audio.o.d ${OBJECTDIR}/_ext/505294835/board.o.d ${OBJECTDIR}/_ext/505294835/config_bits.o.d ${OBJECTDIR}/_ext/505294835/siqi_pins.o.d ${OBJECTDIR}/_ext/1876839055/renderer.o.d ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o.d ${OBJECTDIR}/_ext/2125438744/adc.o.d ${OBJECTDIR}/_ext/2125438744/siqi_spi.o.d ${OBJECTDIR}/_ext/1124241679/joystick.o.d
+OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/_ext/1425171858/game.o ${OBJECTDIR}/_ext/1425171858/view.o ${OBJECTDIR}/_ext/1425171858/main.o ${OBJECTDIR}/_ext/504552675/audio.o ${OBJECTDIR}/_ext/505294835/board.o ${OBJECTDIR}/_ext/505294835/config_bits.o ${OBJECTDIR}/_ext/1876839055/renderer.o ${OBJECTDIR}/_ext/1876839055/st7796.o ${OBJECTDIR}/_ext/2125438744/adc.o ${OBJECTDIR}/_ext/2125438744/spi.o ${OBJECTDIR}/_ext/1124241679/joystick.o
+POSSIBLE_DEPFILES=${OBJECTDIR}/_ext/1425171858/game.o.d ${OBJECTDIR}/_ext/1425171858/view.o.d ${OBJECTDIR}/_ext/1425171858/main.o.d ${OBJECTDIR}/_ext/504552675/audio.o.d ${OBJECTDIR}/_ext/505294835/board.o.d ${OBJECTDIR}/_ext/505294835/config_bits.o.d ${OBJECTDIR}/_ext/1876839055/renderer.o.d ${OBJECTDIR}/_ext/1876839055/st7796.o.d ${OBJECTDIR}/_ext/2125438744/adc.o.d ${OBJECTDIR}/_ext/2125438744/spi.o.d ${OBJECTDIR}/_ext/1124241679/joystick.o.d
 
 # Object Files
-OBJECTFILES=${OBJECTDIR}/_ext/1425171858/game.o ${OBJECTDIR}/_ext/1425171858/view.o ${OBJECTDIR}/_ext/1425171858/main.o ${OBJECTDIR}/_ext/504552675/audio.o ${OBJECTDIR}/_ext/505294835/board.o ${OBJECTDIR}/_ext/505294835/config_bits.o ${OBJECTDIR}/_ext/505294835/siqi_pins.o ${OBJECTDIR}/_ext/1876839055/renderer.o ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o ${OBJECTDIR}/_ext/2125438744/adc.o ${OBJECTDIR}/_ext/2125438744/siqi_spi.o ${OBJECTDIR}/_ext/1124241679/joystick.o
+OBJECTFILES=${OBJECTDIR}/_ext/1425171858/game.o ${OBJECTDIR}/_ext/1425171858/view.o ${OBJECTDIR}/_ext/1425171858/main.o ${OBJECTDIR}/_ext/504552675/audio.o ${OBJECTDIR}/_ext/505294835/board.o ${OBJECTDIR}/_ext/505294835/config_bits.o ${OBJECTDIR}/_ext/1876839055/renderer.o ${OBJECTDIR}/_ext/1876839055/st7796.o ${OBJECTDIR}/_ext/2125438744/adc.o ${OBJECTDIR}/_ext/2125438744/spi.o ${OBJECTDIR}/_ext/1124241679/joystick.o
 
 # Source Files
-SOURCEFILES=../code/app/game.c ../code/app/view.c ../code/app/main.c ../code/audio/audio.c ../code/board/board.c ../code/board/config_bits.c ../code/board/siqi_pins.c ../code/display/renderer.c ../code/display/siqi_st7796.c ../code/drivers/adc.c ../code/drivers/siqi_spi.c ../code/joystick/joystick.c
+SOURCEFILES=../code/app/game.c ../code/app/view.c ../code/app/main.c ../code/audio/audio.c ../code/board/board.c ../code/board/config_bits.c ../code/display/renderer.c ../code/display/st7796.c ../code/drivers/adc.c ../code/drivers/spi.c ../code/joystick/joystick.c
 
 
 
@@ -125,23 +125,17 @@ ${OBJECTDIR}/_ext/505294835/config_bits.o: ../code/board/config_bits.c  .generat
 	@${RM} ${OBJECTDIR}/_ext/505294835/config_bits.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/board/config_bits.c  -o ${OBJECTDIR}/_ext/505294835/config_bits.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/505294835/config_bits.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 
-${OBJECTDIR}/_ext/505294835/siqi_pins.o: ../code/board/siqi_pins.c  .generated_files/flags/default/c153ef346cdf4c31fe113ec6709b30d3b527ecdd .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/505294835"
-	@${RM} ${OBJECTDIR}/_ext/505294835/siqi_pins.o.d
-	@${RM} ${OBJECTDIR}/_ext/505294835/siqi_pins.o
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/board/siqi_pins.c  -o ${OBJECTDIR}/_ext/505294835/siqi_pins.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/505294835/siqi_pins.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
 ${OBJECTDIR}/_ext/1876839055/renderer.o: ../code/display/renderer.c  .generated_files/flags/default/fd2f61325ba26c44c9a9c04aa0c5ef756861cb4a .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/1876839055" 
 	@${RM} ${OBJECTDIR}/_ext/1876839055/renderer.o.d 
 	@${RM} ${OBJECTDIR}/_ext/1876839055/renderer.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/display/renderer.c  -o ${OBJECTDIR}/_ext/1876839055/renderer.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1876839055/renderer.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/_ext/1876839055/siqi_st7796.o: ../code/display/siqi_st7796.c  .generated_files/flags/default/81bfd05af8e5462ddfe57d7214797c688c58ebfe .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/_ext/1876839055/st7796.o: ../code/display/st7796.c  .generated_files/flags/default/81bfd05af8e5462ddfe57d7214797c688c58ebfe .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/1876839055"
-	@${RM} ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o.d
-	@${RM} ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/display/siqi_st7796.c  -o ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1876839055/siqi_st7796.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	@${RM} ${OBJECTDIR}/_ext/1876839055/st7796.o.d
+	@${RM} ${OBJECTDIR}/_ext/1876839055/st7796.o
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/display/st7796.c  -o ${OBJECTDIR}/_ext/1876839055/st7796.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1876839055/st7796.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 
 ${OBJECTDIR}/_ext/2125438744/adc.o: ../code/drivers/adc.c  .generated_files/flags/default/da06ed7652057ad43ee7fac1295b2c0c4de5ac8 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/2125438744" 
@@ -149,11 +143,11 @@ ${OBJECTDIR}/_ext/2125438744/adc.o: ../code/drivers/adc.c  .generated_files/flag
 	@${RM} ${OBJECTDIR}/_ext/2125438744/adc.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/drivers/adc.c  -o ${OBJECTDIR}/_ext/2125438744/adc.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2125438744/adc.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/_ext/2125438744/siqi_spi.o: ../code/drivers/siqi_spi.c  .generated_files/flags/default/d699c5e80d8651d60e6954a05a8ef26f6707d86b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/_ext/2125438744/spi.o: ../code/drivers/spi.c  .generated_files/flags/default/d699c5e80d8651d60e6954a05a8ef26f6707d86b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/2125438744" 
-	@${RM} ${OBJECTDIR}/_ext/2125438744/siqi_spi.o.d
-	@${RM} ${OBJECTDIR}/_ext/2125438744/siqi_spi.o
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/drivers/siqi_spi.c  -o ${OBJECTDIR}/_ext/2125438744/siqi_spi.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2125438744/siqi_spi.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	@${RM} ${OBJECTDIR}/_ext/2125438744/spi.o.d
+	@${RM} ${OBJECTDIR}/_ext/2125438744/spi.o
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/drivers/spi.c  -o ${OBJECTDIR}/_ext/2125438744/spi.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2125438744/spi.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SIMULATOR=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
 ${OBJECTDIR}/_ext/1124241679/joystick.o: ../code/joystick/joystick.c  .generated_files/flags/default/c780d79cf1c05012644cf6713b1f94c9ae83d328 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/1124241679" 
@@ -198,11 +192,6 @@ ${OBJECTDIR}/_ext/505294835/config_bits.o: ../code/board/config_bits.c  .generat
 	@${RM} ${OBJECTDIR}/_ext/505294835/config_bits.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/board/config_bits.c  -o ${OBJECTDIR}/_ext/505294835/config_bits.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/505294835/config_bits.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/_ext/505294835/siqi_pins.o: ../code/board/siqi_pins.c  .generated_files/flags/default/3747f1476127893dca890f499f6846c123736fd0 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/505294835"
-	@${RM} ${OBJECTDIR}/_ext/505294835/siqi_pins.o.d
-	@${RM} ${OBJECTDIR}/_ext/505294835/siqi_pins.o
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/board/siqi_pins.c  -o ${OBJECTDIR}/_ext/505294835/siqi_pins.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/505294835/siqi_pins.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 
 ${OBJECTDIR}/_ext/1876839055/renderer.o: ../code/display/renderer.c  .generated_files/flags/default/72c43660cd6e26fe9e88a3e42789c319e620b12c .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/1876839055" 
@@ -210,11 +199,11 @@ ${OBJECTDIR}/_ext/1876839055/renderer.o: ../code/display/renderer.c  .generated_
 	@${RM} ${OBJECTDIR}/_ext/1876839055/renderer.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/display/renderer.c  -o ${OBJECTDIR}/_ext/1876839055/renderer.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1876839055/renderer.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 
-${OBJECTDIR}/_ext/1876839055/siqi_st7796.o: ../code/display/siqi_st7796.c  .generated_files/flags/default/6f2b060e61b5c4fe5de73b062bafb719daf660b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/_ext/1876839055/st7796.o: ../code/display/st7796.c  .generated_files/flags/default/6f2b060e61b5c4fe5de73b062bafb719daf660b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/1876839055"
-	@${RM} ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o.d
-	@${RM} ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/display/siqi_st7796.c  -o ${OBJECTDIR}/_ext/1876839055/siqi_st7796.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1876839055/siqi_st7796.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	@${RM} ${OBJECTDIR}/_ext/1876839055/st7796.o.d
+	@${RM} ${OBJECTDIR}/_ext/1876839055/st7796.o
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/display/st7796.c  -o ${OBJECTDIR}/_ext/1876839055/st7796.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1876839055/st7796.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
 ${OBJECTDIR}/_ext/2125438744/adc.o: ../code/drivers/adc.c  .generated_files/flags/default/f62bcd6f00c031832494886a4f499c994427a4db .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/2125438744" 
@@ -222,11 +211,11 @@ ${OBJECTDIR}/_ext/2125438744/adc.o: ../code/drivers/adc.c  .generated_files/flag
 	@${RM} ${OBJECTDIR}/_ext/2125438744/adc.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/drivers/adc.c  -o ${OBJECTDIR}/_ext/2125438744/adc.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2125438744/adc.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/_ext/2125438744/siqi_spi.o: ../code/drivers/siqi_spi.c  .generated_files/flags/default/38854d01cb9fb107011336bd7fe28097c18d9a6b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/_ext/2125438744/spi.o: ../code/drivers/spi.c  .generated_files/flags/default/38854d01cb9fb107011336bd7fe28097c18d9a6b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/2125438744" 
-	@${RM} ${OBJECTDIR}/_ext/2125438744/siqi_spi.o.d
-	@${RM} ${OBJECTDIR}/_ext/2125438744/siqi_spi.o
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/drivers/siqi_spi.c  -o ${OBJECTDIR}/_ext/2125438744/siqi_spi.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2125438744/siqi_spi.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	@${RM} ${OBJECTDIR}/_ext/2125438744/spi.o.d
+	@${RM} ${OBJECTDIR}/_ext/2125438744/spi.o
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../code/drivers/spi.c  -o ${OBJECTDIR}/_ext/2125438744/spi.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2125438744/spi.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O1 -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
 ${OBJECTDIR}/_ext/1124241679/joystick.o: ../code/joystick/joystick.c  .generated_files/flags/default/857f0a63ac76750a238539f020c3e3474761c883 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/1124241679" 

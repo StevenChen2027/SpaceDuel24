@@ -61,7 +61,7 @@ int main(void)
     game_init(&g, 0);
     in[0] = (Input){0, 0, true};
     in[1] = (Input){0};
-    for (int k = 0; k < SHOTS; k++)
+    for (int k = 0; k < GAME_MAX_BULLETS; k++)
         g.b[0][k] = (Bullet){25, 300, true};
     game_update(&g, 20, in);
     assert(!g.accepted[0] && !in[0].fire && g.p[0].energy == 100);

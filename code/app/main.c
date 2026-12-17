@@ -12,11 +12,13 @@
 #include "../board/board.h"
 #include <string.h>
 #include "view.h"
-#include "../board/siqi_pins.h"
-#include "../drivers/siqi_spi.h"
-#include "../display/siqi_st7796.h"
+#include "../drivers/spi.h"
+#include "../display/st7796.h"
 #include "../display/renderer.h"
 #include "../audio/audio.h"
+
+#define GAME_REMATCH_DELAY_MS 1000u /**< Minimum time to read a visible result. */
+#define GAME_COUNTDOWN_SECONDS 3u   /**< Play cues during the final seconds. */
 
 static JoystickState sticks;
 static JoystickConfig config;
@@ -61,7 +63,7 @@ static void advance_match(uint16_t now)
      * short cue. The mixer can reject low-priority shots. Never queue retries. */
     if (match.hits[0] != hit0 || match.hits[1] != hit1 || match.clashes != clashes)
         (void)audio_play_effect(AUDIO_HIT);
-    if (match.seconds != seconds && match.seconds >= 1u && match.seconds <= 3u)
+    if (match.seconds != seconds && match.seconds >= 1u && match.seconds <= GAME_COUNTDOWN_SECONDS)
         (void)audio_play_effect(AUDIO_COUNTDOWN);
 
     /* Only accepted shots count. A pending press may persist across several
@@ -140,7 +142,7 @@ static void service_game(void)
         if (!sample[0].fireDown && !sample[1].fireDown)
             rematch_armed = true;
         if (rematch_armed && sample[0].fireDown && sample[1].fireDown &&
-            (uint16_t)(now - result_since) >= 1000u)
+            (uint16_t)(now - result_since) >= GAME_REMATCH_DELAY_MS)
             start_requested = true;
     }
     /* Keep advancing the clock and active shots during calibration. */

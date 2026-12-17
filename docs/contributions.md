@@ -20,3 +20,7 @@ Jason is responsible for explaining and maintaining the application. The team re
 - [Chen's renderer](https://github.com/humgzan/SpaceDuel24/pull/10) and [rotated PEACE fix](https://github.com/humgzan/SpaceDuel24/pull/12) supply panel rendering, effects and letter spacing. The app adds snapshot conversion and game event timing. Confirm the origins of the panel initialization sequence, fonts, sprite art and any AI assistance with Chen.
 - [Integrated project](https://github.com/humgzan/SpaceDuel24/pull/13) supplies the wiring illustrations, audio examples and shared reference. See [device references](api.md#implementation-and-sources).
 - Before submission, list any outside projects, libraries, artwork and music consulted, links, quoted or adapted sections, and what the team changed. Record the group's prior-work search and actual results. Confirm each member's AI tools and boundaries. If the independent component remains unclear, consult the teaching team before submitting.
+
+### Firmware organization update
+
+OpenAI Codex assisted Jason with macro naming, Doxygen comments across modules, pin and timer consolidation, example migration and project file changes. Chen's TFT configuration moved into board.c and pinmap.h. SPI and LCD filenames changed while the original entry points and contributor history remain traceable in the earlier commits.

@@ -241,22 +241,16 @@ estimates. Check the linked map and stack headroom with the app and ISRs.
 
 ### Production and standalone builds
 
-- Open SpaceDuel24.X and Clean and Build after syncing. Check the three new
-  driver objects and renderer in the build log. The LCD includes the SPI
+- Open SpaceDuel24.X and Clean and Build after syncing. Check board, spi, st7796 and renderer in the build log. The LCD includes the SPI
   header relative to its source. No machine-specific include path is needed.
-- Only code/drivers/siqi_spi.c owns SPI1. The shared spi.c is empty at this
-  revision. Initialize Siqi_PinsInit, Siqi_SPI_Init, Siqi_ST7796_Init and
+- Only code/drivers/spi.c owns SPI1. Initialize Siqi_PinsInit, Siqi_SPI_Init, Siqi_ST7796_Init and
   Renderer_Init in order. Check Siqi_SPI_HasError after display operations.
   A timeout disables SPI1 and latches the fault. Report the fault to the app.
   To recover, reinitialize SPI, LCD and renderer and submit a complete scene
   from app state. Avoid an unbounded retry loop.
 - The original display-only review preceded integration. The game target now links `main.c`, `game.c`, `view.c` and `config_bits.c` with a single Timer1 service in `board.c`.
 
-- Proposed exception to the local-only test rule for PR #10 only. Keep the
-  existing tests/display/main_display_test.c as a reproducible three-outcome
-  demo. It owns main, Timer1 and config bits. Use only in a separate local
-  project with the four display sources and include directories code/board,
-  code/drivers and code/display. Neither test file belongs in SpaceDuel24.X.
+- Standalone targets replace the game entry point. See [target source lists](interfaces.md#standalone-targets). They now use the shared board tick.
 
 ### Board comparison
 
