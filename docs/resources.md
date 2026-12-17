@@ -6,12 +6,14 @@ The assignments describe the integrated firmware. Timing values follow the confi
 
 ## Wiring diagrams
 
-[Academic view](../hardware/wiring/academic.png) groups pins by function. [Pictorial view](../hardware/wiring/pictorial.png) shows the ICs from above with their notches facing up. Follow the printed signal labels on the modules. The two PWM arrows refer to one connection from pin 16 to the audio filter.
+The [academic view](../hardware/wiring/academic.png) groups pins by function and follows LTspice drawing conventions. Black squares mark junctions. Open triangles indicate common ground. Both PWM labels identify the same connection from PIC24 pin 16 to R1.
 
 ![Signal path from the PIC24, joysticks and ST7796 to the LM386 and speakers](../hardware/wiring/academic.png)
 
 <details>
 <summary>Show the pictorial wiring reference</summary>
+
+The [pictorial view](../hardware/wiring/pictorial.png) shows the ICs from above with their notches facing up. Follow the printed signal labels on each module.
 
 ![Component and pin layout with two joysticks and two speakers](../hardware/wiring/pictorial.png)
 
