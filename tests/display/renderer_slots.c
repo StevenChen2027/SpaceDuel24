@@ -9,6 +9,9 @@
 #error Match the eight application projectile slots per player
 #endif
 
+/* Host stub for the cooperative LCD callback. */
+void Siqi_ST7796_Service(void) { }
+
 static uint16_t pixels[480][320], baseline[480][320];
 static unsigned clears, writes;
 

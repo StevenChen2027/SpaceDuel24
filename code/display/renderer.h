@@ -66,5 +66,6 @@ void Renderer_SpawnSpark(int16_t cx, int16_t cy, uint32_t now_ms);
 void Renderer_DestroyShip(uint8_t player, uint16_t x, uint16_t y, uint32_t now_ms);
 void Renderer_UpdateEffects(uint32_t now_ms);
 void Renderer_ShowResult(RendererResult result);
+uint8_t Renderer_ResultVisible(void);
 void Renderer_UpdateResult(uint32_t elapsed_ms); /* since result request */
 #endif

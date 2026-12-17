@@ -11,6 +11,18 @@
 #define LCD_DC  _LATB11
 #define LCD_RST _LATB12
 
+static void (*service_hook)(void);
+
+void Siqi_ST7796_SetService(void (*service)(void))
+{
+    service_hook=service;
+}
+
+void Siqi_ST7796_Service(void)
+{
+    if(service_hook) service_hook();
+}
+
 static void send_cmd(uint8_t v)
 {
     LCD_DC=0; LCD_CS=0;
@@ -67,7 +79,14 @@ void Siqi_ST7796_FillRect(uint16_t x,uint16_t y,uint16_t w,
     set_window(x,y,(uint16_t)(x+w-1u),(uint16_t)(y+h-1u));
     LCD_DC=1; LCD_CS=0;
     n=(uint32_t)w*h;
-    while(n-- && !Siqi_SPI_HasError()) send_color(color);
+    /* Poll between pixel groups without reopening the LCD window. */
+    while(n) {
+        uint16_t count=n>192u ? 192u : (uint16_t)n;
+        n-=count;
+        while(count-- && !Siqi_SPI_HasError()) send_color(color);
+        if (Siqi_SPI_HasError()) { LCD_CS=1; return; }
+        Siqi_ST7796_Service();
+    }
     LCD_CS=1;
 }
 void Siqi_ST7796_FillScreen(uint16_t color)
@@ -85,11 +104,11 @@ void Siqi_ST7796_DrawSprite16(uint16_t x,uint16_t y,
         size>(SIQI_LCD_WIDTH-x) || size>(SIQI_LCD_HEIGHT-y)) return;
     set_window(x,y,(uint16_t)(x+size-1u),(uint16_t)(y+size-1u));
     LCD_DC=1;LCD_CS=0;
-    for(r=0;r<16u;++r) for(rr=0;rr<scale;++rr)
+    for(r=0;r<16u;++r) for(rr=0;rr<scale;++rr) {
         for(c=0;c<16u;++c) for(cc=0;cc<scale;++cc)
-        {
-            if (Siqi_SPI_HasError()) { LCD_CS=1; return; }
             send_color(sprite[r][c]);
-        }
+        if (Siqi_SPI_HasError()) { LCD_CS=1; return; }
+        Siqi_ST7796_Service();
+    }
     LCD_CS=1;
 }

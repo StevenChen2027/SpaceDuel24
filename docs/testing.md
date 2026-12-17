@@ -114,7 +114,7 @@ Use injected samples for repeatable logic tests when possible. Repeat the releva
 | GAME-04 | Fill the projectile pool and fire again | The documented full-pool behavior occurs without writing outside the pool |
 | GAME-05 | Move a projectile into and past a target | Hits and misses follow the collision rule |
 | GAME-06 | Remove a player's remaining health | The correct win/loss result occurs and the match ends once |
-| GAME-07 | Let the 60-second countdown finish | The documented timeout result occurs |
+| GAME-07 | Let the 30-second countdown finish | The documented timeout result occurs |
 | GAME-08 | Restart after a finished match | No stale bullets, results, or input events carry into the new match |
 
 Test the game with known inputs and time values before depending on the screen.
@@ -138,7 +138,7 @@ Test the game with known inputs and time values before depending on the screen.
 | ID | Test | Expected result |
 | --- | --- | --- |
 | INT-01 | Move and fire with both players while music plays | Inputs, graphics, collisions, and audio work together |
-| INT-02 | Run a full 60-second match | Countdown follows elapsed time despite changing rendering load |
+| INT-02 | Run a full 30-second match | Countdown follows elapsed time despite changing rendering load |
 | INT-03 | Run at maximum projectile count with effects | Timing stays within the agreed budget, or missed targets are recorded |
 | INT-04 | Run at least ten consecutive matches | No unexpected reset, stuck input, or stale game state |
 | MEM-01 | Inspect the build output and map file | Static memory usage fits the budget |
@@ -269,3 +269,24 @@ free diagnostic pin and logic analyzer or an independent timer. Record
 median and worst frame times and missed 40 ms demo deadlines per mode.
 Reverse diagonally across a shot and a cloud. Check for trails, HUD damage
 and flicker in both HUD modes. Repeat for both wins and timeout.
+
+## Combined app check (2026-12-16)
+
+Integration of Xu's 5f28482 (includes fdf5bee) with display 010ff0f.
+Keep main's existing audio examples, hardware assets and tests. Use only
+siqi_spi.c for the LCD. The app owns main and board.c owns Timer1.
+The display callback may service input and advance gameplay during transfers.
+It must never start a second draw. view.c snapshots both players before drawing.
+
+- Pass on GCC 9.5.0, C99, warnings as errors: eight-slot display regression,
+  game timing across wrap, energy, both winners, cancellation and boundaries.
+- Pass in a local foreground harness with simulated time, ADC and LCD,
+  AUDIO_HOST_TEST and the real joystick, game, view and renderer code:
+  start centered near tick 60000, wait for PEACE, release both buttons,
+  press both after the one-second delay, verify no carried shot, then fire
+  four P1 shots 500 ms apart. P1 wins and the result appears.
+- XC16 blocked by a Windows DLL startup error. Hardware not run. Clean
+  and build SpaceDuel24.X, inspect memory and verify one Timer1 ISR,
+  OC1 on RP7, both stick directions, audio timing and #6/#8/#11.
+  Inspect Siqi_SPI_HasError() if the LCD stops updating. No automatic
+  SPI recovery in this build. Measure real frame time before claiming 25 fps.

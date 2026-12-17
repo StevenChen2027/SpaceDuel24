@@ -224,6 +224,7 @@ static void commit_scene(void)
         Box b=boxes[i];
         for(y=b.y;y<b.b;++y) for(x=b.x;x<b.r;x+=CHUNK) {
             w=min2(CHUNK,b.r-x);
+            Siqi_ST7796_Service();
             row(&current,x,y,w,before);
             row(&next,x,y,w,after);
             for(k=0;k<w;) {
@@ -300,12 +301,12 @@ void Renderer_SetTimer(uint8_t seconds)
 static void bar(unsigned i,int x,int n,int old,uint16_t color)
 {
     int top=i?25:265;
-    int h=n*190/100, prev=old*190/100;
+    int h=n*190/100, prev=0;
     int lo,hi;
     if(old>100) {
         fill(x,top,8,190,COLOR_LIGHTGRAY);
         prev=0;
-    }
+    } else prev=old*190/100;
     lo=min2(h,prev); hi=max2(h,prev);
     if(hi>lo) fill(x,top+(i?lo:190-hi),8,hi-lo,h>prev?color:COLOR_LIGHTGRAY);
 }
@@ -580,3 +581,8 @@ void Renderer_ShowResult(RendererResult result)
     Renderer_UpdateResult(0);
 }
 
+
+uint8_t Renderer_ResultVisible(void)
+{
+    return result_mode >= 0;
+}
