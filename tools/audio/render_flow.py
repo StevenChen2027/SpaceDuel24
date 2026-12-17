@@ -16,9 +16,9 @@ def render_flow(out, volumes):
     box(4.1,4.1,3.4,1.35,'Foreground audio API','Game events -> music / effects\nNonblocking requests; short T3 lock')
     box(8.3,4.1,3.4,1.35,'Fixed voice state','Melody + bass + two effects\nPriority allocation / volume / mute')
     arrow((3.4,4.8),(4,4.8));arrow((7.6,4.8),(8.2,4.8));arrow((10,4),(10,3.45))
-    box(8.3,1.9,3.4,1.45,'Timer3 ISR: 12.5 kHz','DDS + envelope + mixing\nClamp duty to 1..255\nUpdate OC1RS every 80 us')
+    box(8.3,1.9,3.4,1.45,'Timer3 ISR: 12.5 kHz','DDS + envelope + mixing\nSoft limit above 100 counts\nUpdate OC1RS every 80 us')
     box(4.1,1.9,3.4,1.45,'Timer2 / OC1: 62.5 kHz','Hardware PWM on RP7\nNo foreground delay loop')
-    box(.2,1.9,3.1,1.45,'Analog output','RC filter / AC coupling\nLM386 / output capacitor / speaker')
+    box(.2,1.9,3.1,1.45,'Analog output','RC filter / AC coupling\nLM386 / capacitor / two speakers')
     arrow((8.2,2.6),(7.6,2.6));arrow((4,2.6),(3.4,2.6))
     caption = "Shared defaults: master {master}% | music {music}% | effects {effect}%"
     ax.text(6, 1, caption.format(**volumes), ha="center", fontsize=11)

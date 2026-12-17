@@ -10,11 +10,11 @@ The [game loop](../../code/app/main.c) starts music at the beginning of each rou
 
 | Asset | What it demonstrates |
 | --- | --- |
-| [Standalone demo](../../examples/audio/audio_demo.c) | An 8.35 s loop with test tones and effects. The checked-in copy uses the earlier 90/90/50 mix and has its own clock, pin setup and `main`. Build it alone. |
-| [Digital WAV](media/Digital_Demo.wav) and [analog WAV](media/Analog_Demo.wav) | The same 9.5 s reference sequence rendered by the earlier mixer and simulated through an LM386 model with one 8 Ω load. Compare the [waveforms](media/01_showcase_comparison.png) for timing. |
-| [LTspice source](../../hardware/audio/ltspice/Audio_Simulation.asc) and [circuit preview](media/circuit-schematic.png) | The reference circuit uses one 100 kΩ input resistor and one 8 Ω speaker equivalent. The [tuned circuit](integration.md#amplifier-and-speakers) uses two parallel pairs. |
+| [Standalone demo](../../examples/audio/audio_demo.c) | An 8.35 s loop with three test tones, music and effects at the game defaults. Build it separately because it defines its own clock, pins and `main`. |
+| [Digital WAV](media/Digital_Demo.wav) and [analog WAV](media/Analog_Demo.wav) | The same 9.5 s sequence before and after the simulated filter and LM386. The [waveforms](media/01_showcase_comparison.png) show individual effects, music and overlapping sounds. |
+| [LTspice source](../../hardware/audio/ltspice/Audio_Simulation.asc) and [circuit preview](media/circuit-schematic.png) | The [input network and speaker pair](integration.md#amplifier-and-speakers) use two 100 kΩ resistors in parallel (50 kΩ) and two 8 Ω loads in parallel (4 Ω). |
 
-The recordings use different playback scales. Use them for timing comparisons only. Acoustic output requires a board measurement.
+The digital WAV uses a gain of 0.70. The analog WAV uses 1.5 V per full scale. Compare event timing by ear. Use the [simulation results](../testing.md#integrated-game-validation) for electrical levels and measure loudness on the assembled board.
 
 ## Test the current mixer
 
@@ -26,9 +26,9 @@ gcc -std=c99 -O2 -Wall -Wextra -Werror -DAUDIO_HOST_TEST code/audio/audio.c test
 if ($LASTEXITCODE -eq 0) { & $test }
 ```
 
-To build a standalone source file with the current driver, run `python tests/audio/generate_demo.py --output ../audio_demo.c`. Compile that file alone in an XC16 project for the PIC24FJ64GA002. Keep it outside `SpaceDuel24.X`.
+After a driver change, run `python tests/audio/generate_demo.py` to refresh the standalone source. Compile that file alone in a separate XC16 project for the PIC24FJ64GA002. Run `python tests/audio/render_wav.py` to save the loop as `../local-audio/audio_demo_8.35s.wav`.
 
-For a new 9.5 s comparison, install Python, GCC and LTspice, then run the following commands from the repository root. The workflow combines the current mixer with the checked-in reference circuit. It writes results to `../local-audio` and `../Report`.
+For a new 9.5 s comparison, install Python, GCC and LTspice, then run the following commands from the repository root. The workflow uses averaged PWM for the full sequence and a separate switching test for the carrier. It writes results to `../local-audio` and `../Report`. The exported plots use Matplotlib and may differ in style from the published figures.
 
 ```powershell
 python -m venv ../local-audio/.venv

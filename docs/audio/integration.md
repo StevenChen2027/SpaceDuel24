@@ -39,7 +39,7 @@ At the default 100/100/50 settings, the music trim falls from 250/128 to 104/128
 
 See the [system wiring diagrams](../resources.md#wiring-diagrams) for the signal path and physical pin numbers.
 
-The tuned build uses a 3.3 V PIC24 and a 5 V LM386 with common ground. The [reference simulation](../../hardware/audio/ltspice/Audio_Simulation.cir) uses a single 100 kΩ resistor and a single 8 Ω load. Its PWM source and `RLEAK` are simulation elements.
+The tuned build uses a 3.3 V PIC24 and a 5 V LM386 with common ground. The [LTspice model](../../hardware/audio/ltspice/Audio_Simulation.cir) uses the same parallel pairs as the board. Reported power covers both loads together. The PWM source and `RLEAK` exist only in the simulation.
 
 | Node | Tuned wiring |
 | --- | --- |
