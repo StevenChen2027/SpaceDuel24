@@ -1,10 +1,18 @@
-/* SpaceDuel24 | view.c | AI-assisted. See docs/contributions.md. */
-/* Adapt the game state to the display API. The LCD may service input and
- * advance the game during a transfer, so capture each frame before drawing. */
+/**
+ * @file view.c
+ * @brief Frame snapshots, effect dispatch and result timing.
+ *
+ * @details Copies live state before rendering and delivers each new impact once.
+ * Accumulates board tick differences to maintain the effects clock
+ * across 16-bit timer wraparound.
+ *
+ * @note Developed with OpenAI Codex assistance. See docs/contributions.md.
+ */
 #include "view.h"
 #include "../display/renderer.h"
 
-#define FRAME_MS 40u
+#define FRAME_MS 40u /**< Target display interval in ms. Results can bypass this delay. */
+
 #if SHIP != 48 || SIZE != 8 || SHOTS != RENDERER_SHOTS
 #error Keep the game and renderer dimensions in sync.
 #endif
@@ -30,8 +38,11 @@ void view_begin(void)
     seen_clashes = 0;
 }
 
-/* Freeze ship, HUD, shot and impact data before the LCD callback can
- * advance the live match. Return the number of new impact centers. */
+/**
+ * @brief Freeze one display frame before an LCD callback can change the game.
+ * @param[in] game Live state at the start of the frame.
+ * @return Number of new impact centers copied, capped at the ring capacity.
+ */
 static unsigned snapshot(const Game *game)
 {
     unsigned i, j, count = game->clashes - seen_clashes;
@@ -62,7 +73,10 @@ static unsigned snapshot(const Game *game)
     return count;
 }
 
-/* Submit destruction once. The renderer delays the banner until effects end. */
+/**
+ * @brief Submit destruction effects and request the result banner once.
+ * @param[in] result Final outcome associated with the captured frame.
+ */
 static void finish_round(Result result)
 {
     unsigned i;

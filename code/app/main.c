@@ -1,7 +1,13 @@
-/* SpaceDuel24 | main.c | AI-assisted. See docs/contributions.md. */
-/* SpaceDuel24 foreground loop. Match events drive the audio library.
- * Timer3 advances playback independently of polling and display work.
- * Developed with OpenAI Codex assistance. */
+/**
+ * @file main.c
+ * @brief Board startup, foreground scheduling and audio dispatch.
+ *
+ * @details Owns startup, calibration, audio event dispatch and rematch transitions.
+ * The display can call service_game() while a transfer is in progress.
+ * Only the outer loop may start a draw.
+ *
+ * @note Developed with OpenAI Codex assistance. See docs/contributions.md.
+ */
 #include "game.h"
 #include "../board/board.h"
 #include <string.h>
@@ -19,8 +25,11 @@ static Input input[2];
 Game match;
 static bool sound_ready;
 
-/* Call from both update paths, including the ADC recovery path. A match
- * can end on either path, and the loop skips all later updates after that. */
+/**
+ * @brief Advance the game and dispatch audio from changes in event counters.
+ * @param[in] now Current board tick in milliseconds.
+ * @details A terminal cue takes priority. The game continues if audio is unavailable.
+ */
 static void advance_match(uint16_t now)
 {
     unsigned shot0 = match.accepted[0], shot1 = match.accepted[1];
@@ -69,7 +78,11 @@ static uint16_t lastPoll, result_since;
 static bool initialized, playing, result_shown;
 static bool rematch_armed, start_requested;
 
-/* Return true only after both controllers have calibrated. */
+/**
+ * @brief Initialize or poll both controllers.
+ * @param[in] now Current board tick in milliseconds.
+ * @return True only when both samples are valid and both sticks are calibrated.
+ */
 static bool read_players(uint16_t now)
 {
     if (!initialized)
@@ -88,7 +101,10 @@ static bool read_players(uint16_t now)
     return sample[0].ready && sample[1].ready;
 }
 
-/* Safe during LCD transfers. Never initiate rendering from this callback. */
+/**
+ * @brief Poll controls and advance an active match when the input interval expires.
+ * @warning Also called during LCD transfers. Never draw or initiate another SPI transaction here.
+ */
 static void service_game(void)
 {
     uint16_t i, now = board_millis();
@@ -132,7 +148,10 @@ static void service_game(void)
         advance_match(now);
 }
 
-/* Discard restart presses before the new clock starts. */
+/**
+ * @brief Prepare the view and discard held restart presses before starting the clock.
+ * @details Abort startup if the LCD callback reports loss of input during the redraw.
+ */
 static void begin_round(void)
 {
     /* Clear the previous result before starting the next 30-second clock.
@@ -158,7 +177,10 @@ static void begin_round(void)
     }
 }
 
-/* Initialize hardware once. Only this outer loop changes screens. */
+/**
+ * @brief Initialize the hardware and run the foreground loop.
+ * @return The firmware runs continuously and does not normally return.
+ */
 int main(void)
 {
     board_clock_init();

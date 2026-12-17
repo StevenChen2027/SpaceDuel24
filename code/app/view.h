@@ -1,16 +1,34 @@
-/* SpaceDuel24 | view.h | AI-assisted. See docs/contributions.md. */
+/**
+ * @file view.h
+ * @brief Convert game state into stable display frames and result animations.
+ *
+ * @details Call view_begin() before starting a round. Keep calling view_tick()
+ * from the outer loop until the result appears and during the rematch wait.
+ *
+ * @note AI-assisted. See docs/contributions.md.
+ */
 #ifndef SPACE_DUEL_VIEW_H
 #define SPACE_DUEL_VIEW_H
+
 #include "game.h"
 
-/* Foreground presentation. Game state is copied before drawing because
- * the renderer may interleave input servicing between SPI transactions. */
-
-/* Call after renderer initialization and before starting the match clock.
- * A rematch may clear the entire panel before this call returns. */
+/**
+ * @brief Prepare one round after renderer initialization.
+ * @details Call before starting the game clock. Clearing the previous result
+ * may require a full panel redraw during a rematch.
+ */
 void view_begin(void);
 
-/* Pass the live match and the wrapping board tick in milliseconds. Returns
- * true only after the result is visible, including any deferred animation. */
+/**
+ * @brief Draw a frame when due and service the result transition.
+ * @param[in] live Initialized match. Keep the object valid throughout the call.
+ * @param[in] now Current wrapping 16-bit board tick in milliseconds.
+ * @return True while the result banner is visible, including subsequent calls.
+ *
+ * @details Call from the outer foreground loop, including after play ends.
+ * LCD transfers can service input and advance the live match. The view
+ * captures a snapshot before drawing. Never call this from the LCD callback.
+ */
 bool view_tick(const Game *live, uint16_t now);
+
 #endif

@@ -1,4 +1,13 @@
-/* SpaceDuel24 | game.c | AI-assisted. See docs/contributions.md. */
+/**
+ * @file game.c
+ * @brief Match rules, movement and collision detection.
+ *
+ * @details Implements a 30-second match without direct peripheral access.
+ * Resolve projectile collisions before damage and evaluate both players
+ * before choosing a winner.
+ *
+ * @note Developed with OpenAI Codex assistance. See docs/contributions.md.
+ */
 #include "game.h"
 #include <string.h>
 
@@ -16,7 +25,13 @@ void game_init(Game *g, uint16_t now)
     }
 }
 
-/* Clamp to inclusive bounds. */
+/**
+ * @brief Clamp an integer to inclusive bounds.
+ * @param n Candidate value.
+ * @param low Minimum allowed value.
+ * @param high Maximum allowed value.
+ * @return The bounded value.
+ */
 static int limit(int n, int low, int high)
 {
     if (n < low)
@@ -26,7 +41,11 @@ static int limit(int n, int low, int high)
     return n;
 }
 
-/* Charge energy only after finding a free slot. */
+/**
+ * @brief Try to allocate a projectile at the ship nose.
+ * @param[in,out] g Active match. Charge energy only after a slot is found.
+ * @param[in] i Shooter index, 0 or 1.
+ */
 static void fire(Game *g, int i)
 {
     Player *p = &g->p[i];
@@ -47,7 +66,12 @@ static void fire(Game *g, int i)
     }
 }
 
-/* Check the spawn position and each pixel of travel, including crossings. */
+/**
+ * @brief Resolve projectile pairs before checking hits on ships.
+ * @param[in,out] g Match containing the current projectile positions.
+ * @details Check both ships before declaring a winner so simultaneous lethal
+ * hits produce a draw.
+ */
 static void collide(Game *g)
 {
     int i, j;
@@ -99,8 +123,12 @@ static void collide(Game *g)
         g->result = P1_WIN;
 }
 
-/* Resolve both players before deciding a winner. Move shots one pixel
- * per collision pass so opposing shots cannot cross between checks. */
+/**
+ * @brief Apply one movement, firing and regeneration step.
+ * @param[in,out] g Active match.
+ * @param[in,out] in Two player commands. Each fire request is consumed once.
+ * @details Check collisions at spawn and after every pixel of projectile travel.
+ */
 static void step(Game *g, Input in[2])
 {
     int i, k, d;
