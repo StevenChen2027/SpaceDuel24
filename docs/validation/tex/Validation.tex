@@ -92,7 +92,7 @@ The values come from \code{memoryfile.xml}. The linker map reserves the remainin
 \subsection{Results and limits}
 \textbf{Board tests.} Jason Zhang reported that all ten checks passed on the assembled system. The MPLAB log records a successful production build and three completed programming and verification operations. Section~\ref{sheet} gives the observations. The team did not independently read back and hash the device contents.
 
-\textbf{Software tests.} The 14 host cases covered game rules, audio and display behavior across six display configurations. All passed, as did the supplemental input trace. The diagnostic example linked against mock registers only.
+\textbf{Software tests.} The 14 host cases covered game rules, audio and display behavior across six display configurations. All passed, as did the supplemental input trace. The standalone diagnostic also linked with XC16 (Section~\ref{advanced}).
 
 The build figures describe the team's MPLAB output. To check a local copy, run \code{python docs/validation/check_build.py} in the built project. This checks files without accessing the board.
 
@@ -199,4 +199,24 @@ Sticks & 5,571 & 186 & Pass & Not run\\
 Tone & 8,868 & 122 & Pass & Not run\\\bottomrule
 \end{tabularx}}
 Use \code{tests/basic/Check-XC16.cmd} to rebuild without programming the board. The ten checks in Section~\ref{sheet} used the integrated game. For separate bench tests, capture the square and SPI flag, both joystick Watch snapshots during press and release, and the tone followed by silence.
+\clearpage
+\section{Advanced example verification}\label{advanced}
+\subsection{What the examples demonstrate}
+The production game combines joystick calibration and input polling, timed game updates, frame rendering and audio. The diagnostic target exercises lower-level drawing and calibration calls separately. The input replay and mixer tests supply deterministic inputs for behavior that is difficult to isolate during a match.
+
+\captionof{table}{Verification of the advanced examples on December 17, 2026.}
+{\small\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule Example & Evidence and limits\\\midrule
+Integrated game & The team passed the ten functional checks in Section~\ref{sheet}. The application and MPLAB project match the tested \code{628f40f} sources.\\
+Peripheral diagnostic & XC16 2.10 linked \code{diagnostics.elf} for PIC24FJ64GA002 with device pack 1.11.479. The linker reported 19,959 program bytes and 1,034 data bytes. No independent board run was recorded.\\
+Input replay & GCC 9.5.0 passed center and full-scale mapping, switch bounce and one queued event. A stable low starting at 4~ms produced a press at 24~ms.\\
+Application and mixer & All 14 host cases passed. The audio case covers gain, mute, effect priority and playback. The display and round tests span six configurations.\\\bottomrule
+\end{tabularx}}
+\subsection{Reproducing the checks}
+Run \code{tests/advanced/Check-Advanced.cmd} on Windows to build the diagnostic with the installed device pack. It creates a log and ELF file without programming the board. See \code{docs/validation/media/xc16-advanced.txt} for the linker output and SHA-256. Library.pdf describes the expected stages and host replay.
+
+Run \code{python tests/advanced/coverage.py} from the repository root. The audit matched all 63 public declarations to manual entries and source calls, including one host-only function. The next two tables list one direct caller per function. A source reference alone cannot show which paths ran on hardware.
+
+\textbf{Caller key.} The game uses \code{code/app/main.c} and \code{code/app/view.c}. The board adapter is \code{code/board/board.c}. Diagnostic and replay sources are in \code{examples/advanced/}. The other callers are \code{examples/display/panel_check.c} and \code{tests/audio/test.c}.
+\input{coverage.tex}
 \end{document}

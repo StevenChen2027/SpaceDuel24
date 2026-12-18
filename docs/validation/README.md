@@ -22,7 +22,7 @@ Run `python docs/validation/check_build.py` from the root of a built checkout co
 
 The [basic example suite](../library/README.md#basic-examples) passed all three host tests with GCC 9.5.0. See page 7 of Validation.pdf for the checks and limitations. Two Windows desktop runs of XC16 2.10 compiled and linked all three targets from 2396601. The corresponding ELF files matched byte for byte. See the [linker output and SHA-256 values](media/xc16-basic.txt). These standalone images were not flashed.
 
-The 14 host cases in tests/app/run.py and the supplemental input trace passed. The new peripheral diagnostic linked with mock XC registers and has no physical pass claim. These examples are outside the firmware target.
+The 14 host cases in tests/app/run.py and the supplemental input trace passed. The [peripheral diagnostic](media/xc16-advanced.txt) linked with XC16 2.10 using 19,959 program bytes and 1,034 data bytes. It was not flashed. See pages 8-10 for advanced verification and the [63-function call-site matrix](coverage.md).
 
 ## Functional observations
 

@@ -32,6 +32,10 @@ The [recorded run](../validation/media/xc16-basic.txt) used the same commands fr
 
 ## Advanced examples
 
+[Verification results and call sites](../validation/tex/Validation.pdf) appear on pages 8-10. The [interactive source index](../validation/coverage.md) links each API to one caller. Run `python tests/advanced/coverage.py` to verify the index. After reviewing changes, use `--write` to refresh both matrix files and recompile Validation.tex. The check scans the current header format and example calls, without measuring runtime execution.
+
+Run [Check-Advanced.cmd](../../tests/advanced/Check-Advanced.cmd) on Windows with the same XC16 and device pack as the basic checks. The printed TEMP directory contains diagnostics.elf and build.txt. The [desktop build](../validation/media/xc16-advanced.txt) used identical compiler arguments and different input and output folders. Neither script programs the board.
+
 - [Production main](../../code/app/main.c) polls controls during LCD transfers, dispatches audio and starts rounds. [View](../../code/app/view.c) takes snapshots and manages effects and results.
 - [Peripheral diagnostics](../../examples/advanced/diagnostics.c) uses the panel-check source list in [interfaces](../interfaces.md) plus code/display/renderer.c. Replace the example main. Do not include the game entry point. Hold sticks centered and watch diagnostic_stage for the SPI probe, calibration, drawing and completion.
 - [Input replay](../../examples/advanced/input_trace.c) runs with assertions enabled. From the repository root run `gcc -std=c99 -Wall -Wextra -Werror examples/advanced/input_trace.c code/joystick/joystick.c -o trace` and execute the resulting program.
