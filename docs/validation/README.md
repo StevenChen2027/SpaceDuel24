@@ -1,6 +1,6 @@
 # Hardware validation, 17 December 2026
 
-[Printable and fillable record](tex/Validation.pdf) | [LaTeX source](tex/Validation.tex)
+[Completed hardware test record](tex/Validation.pdf) | [LaTeX source](tex/Validation.tex)
 
 ## Production build 628f40f
 
@@ -10,9 +10,9 @@
 | Image integrity | Pass | Both production HEX files were identical. All 1,894 Intel HEX record checksums and EOF checked. |
 | Program bytes | 18,642 / 65,274 (28.56%) | MPLAB memoryfile.xml |
 | Static data bytes | 1,516 / 8,192 (18.51%) | MPLAB memoryfile.xml. Remaining 6,676 bytes are not a measured stack margin. |
-| Programmer | Detected | Windows enumerated MPLAB Snap. No target readback. |
+| Programmer | Pass | [MPLAB output](media/build-extract.txt) shows three completed programming and verification operations with Snap. |
 | Flash and startup | Pass, reported by Jason Zhang | The original project was programmed and entered two-player gameplay. |
-| Extended board checks | Open | Record each observation on page 3. Preserve the elapsed time, tester, failures and retests. |
+| Functional checks 00-09 | 10 passed | Jason Zhang, December 17. See page 3 and the observations below. |
 
 Build paths in the linker map identify XC16 2.10, MPLAB X 6.35 and PIC24F-GA-GB DFP 1.11.479. The image hash establishes file identity only. No new compilation in the automation environment was possible because Windows returned error 623 before XC16 started. Do not reuse these measurements for a changed firmware image.
 
@@ -22,4 +22,21 @@ Run `python docs/validation/check_build.py` from the root of a built checkout co
 
 The 14 host cases in tests/app/run.py and the supplemental input trace passed. The new peripheral diagnostic linked with mock XC registers and has no physical pass claim. These examples are outside the firmware target.
 
-For the demo, record a short assembly overview, a view from each seat and an uninterrupted round with sound. Include a stopwatch during the draw and show the release and joint restart. A team photo or wiring illustration cannot demonstrate timing.
+## Functional observations
+
+| ID | Check | Team observation |
+|---|---|---|
+| 00 | Program and start | Entered two-player gameplay. |
+| 01 | Center both sticks | Ships appeared and music started after centering. No drift observed. |
+| 02 | Move both players | Each ship remained in its assigned half. |
+| 03 | Hold and tap | One shot per press. Repeated taps consumed energy and energy recovered. |
+| 04 | Opposing shots | Both disappeared with a spark and left no visible residue. |
+| 05 | Four P1 hits | [P1 won](media/p1.jpg). |
+| 06 | Four P2 hits | [P2 won](media/p2.jpg). |
+| 07 | Timed draw | [PEACE](media/peace.jpg) after approximately 30.38 s by hand. |
+| 08 | Restart | Holding both switches on the result screen started a fresh round without a stray shot. |
+| 09 | [Joint play](media/players.jpg) | Music and effects continued during movement, shots and [display updates](media/battle.jpg). |
+
+The firmware checks for both switches released once on the result screen, then both held at least one second after the result appeared. The players can press at different times. The single stopwatch observation was about 0.38 s above the target. It does not measure clock error.
+
+The [hardware guide](../hardware/tex/Hardware.pdf) shows the assembly. Page 6 of the validation report indexes the separate demo.mp4 recording. The [MPLAB screenshot](media/build.png) accompanies the log excerpt.

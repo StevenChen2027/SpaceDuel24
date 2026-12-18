@@ -81,7 +81,7 @@ flowchart TD
     F --> G{Round over?}
     G -->|No| D
     G -->|Yes| H[Finish effects and display result]
-    H --> I{Released and pressed together after delay?}
+    H --> I{Both released once, both held now and delay elapsed?}
     I -->|No| H
     I -->|Yes| C
 ```

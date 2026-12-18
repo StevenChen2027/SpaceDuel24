@@ -168,7 +168,7 @@ while (1)
 
 \textbf{Rendering.} The view copies the two player states and all shot slots, including inactive gaps. A display callback can safely advance the live match while the renderer uses that snapshot.
 
-\note{\textbf{End of round.} Four hits defeat a player. A simultaneous defeat or 30-second timeout gives PEACE. Release both buttons after the result is visible. Once at least one second has elapsed, press both together. The restart clears pending fire before the next clock starts.}
+\note{\textbf{End of round.} Four hits defeat a player. A simultaneous defeat or 30-second timeout gives PEACE. Release both buttons after the result is visible. Then hold both. Restart is enabled one second after the result appears. The presses need not be simultaneous. The restart clears pending fire before the next clock starts.}
 
 \newpage
 \subsection{Peripheral diagnostics}

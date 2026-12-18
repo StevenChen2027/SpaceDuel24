@@ -1,6 +1,6 @@
 # Testing
 
-> [Production build and physical startup, 628f40f](validation/README.md). Earlier test records below retain their original scope.
+> [Production build and ten hardware tests, 628f40f](validation/README.md). Earlier test records below retain their original scope.
 
 > Current input validation: [2026-12-01 record](test-results/input-alignment-2026-12-01.md).
 > Software/mock results and physical checks are recorded separately. Test entry points stay outside the firmware target.
@@ -9,7 +9,7 @@ Use this document to define repeatable tests and record their results.
 
 Run module tests first, then test the modules together. Use the same test ID when repeating a test after a fix.
 
-The tables define planned coverage. See [integrated game validation](#integrated-game-validation) for the current build and pending board checks.
+The tables define planned coverage. See [integrated game validation](#integrated-game-validation) for the current build and board results.
 
 ## 1. Test rules
 
@@ -307,7 +307,7 @@ The LM386 model approximates electrical behavior. Board timing, clipping, load c
 
 ### Board checks
 
-The earlier test session did not exercise the board. See the [628f40f results](validation/README.md) for the later startup check. Use the [wiring diagrams](resources.md#wiring-diagrams) and the production build.
+On December 17, Jason Zhang reported all ten [628f40f functional checks](validation/README.md) passed. The stopwatch reading was approximately 30.38 s. The broader checklist below also includes simultaneous elimination and instrument measurements that these checks did not establish. Use the [wiring diagrams](resources.md#wiring-diagrams) and the production build.
 
 1. Center both sticks at startup. Verify each axis, independent fire, shot cancellation and sound during simultaneous input.
 2. Check both winners, timeout and simultaneous elimination. Release both buttons after the banner appears. Press both after one second and check that the new round starts without a carried shot.

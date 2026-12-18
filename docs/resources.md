@@ -2,7 +2,7 @@
 
 This document records the pin map, peripheral assignments, and resource budgets for the PIC24FJ64GA002 in the 28-pin SPDIP package.
 
-The assignments describe the integrated firmware. Timing values follow the configured instruction clock. See the [test record](testing.md#integrated-game-validation) for board checks still pending.
+The assignments describe the integrated firmware. Timing values follow the configured instruction clock. See the [test record](testing.md#integrated-game-validation) for functional results and outstanding measurements.
 
 ## Wiring diagrams
 

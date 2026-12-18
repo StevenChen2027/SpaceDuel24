@@ -129,9 +129,33 @@ With power off, check common ground, supply connections, decoupling and the prog
 \section{Assembly reference}
 \begin{center}
 \includegraphics[width=\linewidth]{../../../hardware/wiring/pictorial.png}
-\captionof{figure}{Wiring illustration for locating the two controllers, TFT and audio circuit. This is a build reference. Use a separate photograph to document the assembled prototype.}
+\captionof{figure}{Wiring illustration for locating the two controllers, TFT and audio circuit. This is a build reference. Section 5 shows the assembled prototype.}
 \end{center}
 
 \subsection{Isolating a fault}
 If the display is blank, inspect reset, chip select and SPI activity. For a drifting ship, inspect the corresponding ADC pair with the stick released. For silent audio, check OC1 routing at pin 16 before tracing the filter, amplifier and speaker leads.
+\newpage
+\section{Assembled prototype}
+\subsection{System layout}
+\begin{center}
+\includegraphics[angle=180,width=.88\linewidth]{../media/assembly.jpg}
+\captionof{figure}{The two joystick modules connect to the controller board beside the TFT. The second breadboard carries the audio stage and the two speakers. The screen shows the end of a timed round.}
+\end{center}
+\subsection{Controller and programming interface}
+\begin{center}
+\includegraphics[width=.82\linewidth]{../media/mcu.jpg}
+\captionof{figure}{PIC24FJ64GA002 on the breadboard beside the Snap programmer. The jumper connections route signals to the controls, TFT and audio stage.}
+\end{center}
+\newpage
+\subsection{Audio circuit}
+\begin{center}
+\includegraphics[width=\linewidth]{../media/audio.jpg}
+\captionof{figure}{Audio breadboard with the LM386N stage and two 23 mm speakers. The jumper from the controller brings the PWM output to the analog circuit.}
+\end{center}
+\subsection{From an input event to the speakers}
+The application requests a sound after a shot is accepted. Holding a switch down produces one shot, so the application does not retrigger the firing effect on each poll. A new press can request another shot while the music continues.
+
+The mixer updates the PWM duty code every five carrier cycles. The filter and amplifier then drive both speakers from the same signal. During test 09, the team heard the music and effects while moving and firing with both controllers. That observation verifies playback under game load. It does not quantify distortion or output power.
+
+See the hardware test record in \code{Validation.pdf} for the controller checks and the end-of-round photographs.
 \end{document}

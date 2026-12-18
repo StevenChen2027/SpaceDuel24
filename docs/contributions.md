@@ -27,4 +27,4 @@ OpenAI Codex assisted Jason with macro naming, Doxygen comments across modules, 
 
 ### Documentation and supplementary examples
 
-OpenAI Codex assisted with the three LaTeX manuals, API call-site mapping, diagnostic and input replay examples, image integrity checker and run records. The component list and successful programming and two-player startup were reported by Jason Zhang. Neither a host test nor a file checksum constitutes an observation of the other physical tests.
+OpenAI Codex assisted with the three LaTeX manuals, API call-site mapping, diagnostic and input replay examples, image integrity checker and run records. Jason Zhang supplied the component list, physical test results for checks 00 through 09, manual stopwatch reading, photographs, MPLAB output and demonstration video. Codex helped organize that evidence, index the recording and typeset the results. The team performed the hardware tests.

@@ -10,7 +10,7 @@ Run `python tests/app/run.py` from the repository with Python 3 and GCC on PATH.
 | Panel slots and lettering | Passed in three background modes times two HUD modes. Checks sparse and full arrays, cleanup, every rotated PEACE pixel including four gaps, and ten fireworks updates. |
 | Foreground integration | Passed in the same six modes. Simulated ADC, time and LCD with real game, view, controller, renderer and host mixer. Starts near rollover, reaches PEACE, releases and restarts, then wins with four hits. Synthetic time does not measure latency. |
 | Basic display example | Host syntax check passed. Physical output pending. |
-| Firmware | The [628f40f build record](validation/README.md) confirms a production image and team-reported two-player startup. Detailed board checks remain open. |
+| Firmware | The [628f40f build record](validation/README.md) documents the production image and all ten passing team-reported hardware checks. |
 
 ## Board acceptance
 

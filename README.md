@@ -4,9 +4,9 @@ Space Duel 24 is a two-player arcade game running on the PIC24FJ64GA002. Each pl
 
 Each 30-second round starts after both joysticks calibrate. Player 1 controls the lower ship and player 2 controls the upper ship. Press a stick to fire. Each hit removes one of four hearts. A timeout or simultaneous elimination displays **PEACE** vertically in the center of the screen.
 
-To play again, release both switches after the result appears. Wait one second, then press both switches together.
+To play again, release both switches after the result appears. Then hold both switches. Play resumes once the result has been visible for one second and both switches are down. The presses can occur at different times.
 
-[Library manual](docs/library/tex/Library.pdf) | [Hardware guide](docs/hardware/tex/Hardware.pdf) | [Test sheet](docs/validation/tex/Validation.pdf) | [Examples and LaTeX](docs/library/README.md)
+[Library manual](docs/library/tex/Library.pdf) | [Hardware guide](docs/hardware/tex/Hardware.pdf) | [Hardware test results](docs/validation/tex/Validation.pdf) | [Examples and LaTeX](docs/library/README.md)
 
 [Wiring diagrams](docs/resources.md#wiring-diagrams) · [Audio library](docs/audio/README.md) · [Build and test results](docs/testing.md#integrated-game-validation)
 

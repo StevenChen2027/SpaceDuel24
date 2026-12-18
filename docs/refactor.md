@@ -16,15 +16,15 @@ The host game and audio tests passed with python tests/app/run.py. The joystick 
 
 ## PIC24 regression checklist
 
-Use the same board and wiring as the working build. Record the tested commit, tool versions, observations and tester. See the [628f40f test record](validation/README.md) for build evidence and the field sheet.
+Use the same board and wiring as the working build. Record the tested commit, tool versions, observations and tester. See the [628f40f test record](validation/README.md) for build evidence and the completed functional tests.
 
 | Check | Expected observation | Status |
 |---|---|---|
 | Build, program and start | Enter two-player play | Pass, team report and image verification |
-| Power cycle with sticks centered | Stable display and no unintended motion | Pending |
-| Move both sticks and fire while music plays | Correct players, movement limits, visible shots and audible effects during display updates | Pending |
-| Win once with each player | Four unblocked hits end a round, correct winner and readable WIN and LOSE letters from each side | Pending |
-| Time an idle round with a stopwatch | About 30 seconds to PEACE, no reset during the round | Pending |
-| Restart after each result | Release both buttons, wait at least one second after the result appears and press both together. Full health, energy and time return without a stray shot | Pending |
+| Power cycle with sticks centered | Stable display and no unintended motion | Pass, team report |
+| Move both sticks and fire while music plays | Correct players, movement limits, visible shots and audible effects during display updates | Pass, team report |
+| Win once with each player | Four unblocked hits end a round, correct winner and readable WIN and LOSE letters from each side | Pass, team report |
+| Time an idle round with a stopwatch | About 30 seconds to PEACE, no reset during the round | Pass, approximately 30.38 s by hand |
+| Restart on the result screen | Release both buttons, wait at least one second after the result appears and hold both switches. Full health, energy and time return without a stray shot | Pass, team report |
 
 If a check fails, keep the working release for the presentation and record the first failing step.

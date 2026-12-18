@@ -90,38 +90,85 @@ Static data & 1,516 & 8,192 & 6,676 & 18.51\%\\\bottomrule
 The values come from \code{memoryfile.xml}. The linker map reserves the remaining data space for the stack. No runtime stack high-water mark was measured. The HEX file includes text encoding and addressing overhead.
 
 \subsection{Results and limits}
-\textbf{Physical startup passed.} Jason Zhang confirmed programming the original project and entering the two-player game. No device readback was performed. Additional observations belong on page \pageref{sheet}.
+\textbf{Board tests.} Jason Zhang reported that all ten checks passed on the assembled system. The MPLAB log records a successful production build and three completed programming and verification operations. Section~\ref{sheet} gives the observations. The team did not independently read back and hash the device contents.
 
-\textbf{Host tests passed.} GCC ran 14 cases across rules, audio and six display configurations for both slot handling and round transitions. The supplemental input trace also passed. The diagnostic target linked with mock registers only.
+\textbf{Software tests.} The 14 host cases covered game rules, audio and display behavior across six display configurations. All passed, as did the supplemental input trace. The diagnostic example linked against mock registers only.
 
-\note{These results use existing MPLAB artifacts. The separate automation environment returned Windows error 623 when starting XC16. It did not generate a new clean build. The build record can be checked with \code{python docs/validation/check_build.py} from a matching project.}
+The build figures describe the team's MPLAB output. To check a local copy, run \code{python docs/validation/check_build.py} in the built project. This checks files without accessing the board.
 
 \newpage
-\section{Hardware test sheet}\label{sheet}
-Run the normal game on the same board. Mark each result after observation. Use P for pass, F for fail and leave untested rows blank. Save a copy with the test date, initials and video timestamps. Record the first difference for any failure.
-
-\begin{Form}
-\newcommand{\entry}[2]{\TextField[name=#1,width=#2,height=14pt,bordercolor={0.6 0.6 0.6},backgroundcolor={0.98 0.98 0.98},charsize=10pt]{}}
-\newcommand{\testrow}[2]{#1 & #2 & \entry{result#1}{.35in} & \entry{note#1}{1.12in}\\[8pt]}
-Tester \entry{tester}{1.2in}\quad Date \entry{date}{1.14in}\quad Firmware \code{628f40f}
-\par\medskip
-{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{3.86in}ll@{}}
-\toprule ID & Procedure and expected observation & P/F & Time / notes\\\midrule
-00 & Program the target and enter two-player play. & P & Team report\\[8pt]
-\testrow{01}{Power-cycle with sticks centered. Check for drift and unwanted shots.}
-\testrow{02}{Move both sticks to all limits. Each player stays in the correct half.}
-\testrow{03}{Hold a switch, then tap repeatedly. Verify one shot per press, energy use and refill.}
-\testrow{04}{Align two shots. Both disappear in a spark with no later damage.}
-\testrow{05}{Land four P1 hits. Check P2 health, disappearance, WIN and LOSE from each seat.}
-\testrow{06}{Repeat with P2 winning. Inspect letters, orientation and fireworks.}
-\testrow{07}{Time a no-hit round from start to PEACE. Enter the observed seconds. Target 30 s.}
-\testrow{08}{Release both switches, wait one second and press together. Check full reset and no stray shot.}
-\testrow{09}{Move and shoot together during music. Listen for effects and check for freezes or stale pixels.}
+\section{Hardware test results}\label{sheet}
+Jason Zhang tested the assembled PIC24 system on December 17, 2026 using firmware \code{628f40f}. Table~\ref{tests} records his observations. The photographs and recording illustrate selected checks.
+\captionof{table}{Two-player functional tests on the production build.}\label{tests}
+{\renewcommand{\arraystretch}{1.27}\small
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule ID & Action and observed response & Result\\\midrule
+00 & After programming, the board entered two-player gameplay. & Pass\\
+01 & On power-up, the ships appeared and music began once the sticks were centered. Neither ship drifted at rest. & Pass\\
+02 & With both players moving, P1 stayed in the lower half and P2 stayed in the upper half at the travel limits. & Pass\\
+03 & Holding a switch fired once. Repeated taps fired additional shots as energy allowed. The energy indicators fell and recovered. & Pass\\
+04 & Opposing shots met and disappeared in a spark. Neither left a visible trail or continued to hit a ship. & Pass\\
+05 & Four unblocked P1 hits defeated P2. P1 saw WIN and P2 saw LOSE. & Pass\\
+06 & Four unblocked P2 hits reversed the outcome. The result labels were readable from the two seats. & Pass\\
+07 & With both players alive, the display changed to PEACE after approximately 30.38 seconds by hand timing. & Pass\\
+08 & Holding both switches on the result screen restarted play with full health, energy and time. No shot carried into the next round. & Pass\\
+09 & During simultaneous movement and firing, the display continued updating and both music and effects remained audible. & Pass\\
 \bottomrule
-\end{tabular*}}
-\subsection{Evidence to keep}
-Capture a full assembly view, close-ups of the display and audio wiring, both win states and PEACE. Use continuous video for simultaneous input, sound, timing and restart. Keep a screenshot of the successful production build.
+\end{tabularx}}
+\subsection{Timing and restart behavior}
+The stopwatch reading exceeded the 30.00~s target by about 0.38~s, or 1.27\%. A single hand-timed round includes operator reaction time and the delay until the result becomes visible. It cannot establish Timer1 accuracy.
 
-Observations \entry{observations}{4.6in}
-\end{Form}
+The firmware waits for both controllers to finish calibration. On the result screen it first checks that both switches have been released together. It then accepts a restart when both are held and the result has been visible for at least one second. The presses can occur at different times.
+
+\newpage
+\section{Photographic evidence}
+\subsection{Two-player operation}
+\begin{center}
+\includegraphics[width=.83\linewidth,height=.325\textheight,keepaspectratio]{../media/players.jpg}
+\captionof{figure}{Two players operating the joystick modules on the assembled prototype during the joint input test.}
+\medskip
+\includegraphics[width=.83\linewidth,height=.325\textheight,keepaspectratio]{../media/battle.jpg}
+\captionof{figure}{Active round on the TFT. Each player has a separate ship and status indicators. The two players share the same countdown.}
+\end{center}
+\newpage
+\subsection{Outcomes from the two seats}
+\begin{figure}[h!]
+\centering
+\begin{subfigure}{.46\linewidth}\centering
+\includegraphics[angle=90,width=\linewidth,height=.36\textheight,keepaspectratio]{../media/p1.jpg}
+\caption{P1 wins (test 05).}
+\end{subfigure}\hfill
+\begin{subfigure}{.46\linewidth}\centering
+\includegraphics[angle=90,width=\linewidth,height=.36\textheight,keepaspectratio]{../media/p2.jpg}
+\caption{P2 wins (test 06).}
+\end{subfigure}
+\caption{The winning and losing messages exchange halves when the other player wins. P1 sits at the bottom of each view.}
+\end{figure}
+\begin{center}
+\includegraphics[width=.71\linewidth,height=.295\textheight,keepaspectratio]{../media/peace.jpg}
+\captionof{figure}{Both players survived the timed round. The shared PEACE message spans the center of the screen (test 07).}
+\end{center}
+\clearpage
+\section{Build and demonstration records}
+\subsection{Programming the target}
+\begin{center}
+\includegraphics[width=\linewidth]{../media/build.png}
+\captionof{figure}{MPLAB X session for the integrated project. The lines below come from the accompanying text log.}
+\end{center}
+{\small\begin{verbatim}
+BUILD SUCCESSFUL (total time: 862ms)
+Connecting to MPLAB Snap
+Target device PIC24FJ64GA002 found.
+Programming/Verify complete
+\end{verbatim}}
+\subsection{Recording index}
+\captionof{table}{Approximate positions in the team's separate recording, \code{demo.mp4}.}
+{\small\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule Time (min:s) & Visible evidence\\\midrule
+00:10 & Both joystick modules and the active game are visible.\\
+00:15--00:36 & The display shows play in progress across several countdown values.\\
+00:41 & The result screen shows PEACE.\\
+00:46 & The ships are visible again in a new round.\\\bottomrule
+\end{tabularx}}
+The index identifies sample frames. The stopwatch reading in test 07 came from the tester independently of these timestamps.
 \end{document}
