@@ -9,14 +9,16 @@ Use the [Microchip PIC24FJ64GA002](https://www.microchip.com/en-us/product/PIC24
 | Device | Assignment |
 |---|---|
 | Axes | P1 AN0/AN1 and P2 AN4/AN5. Center both on startup. |
-| Buttons | RB4 and RA4 with external pull-ups to 3.3 V and common ground |
+| Built-in joystick SW | P1 RB4 and P2 RA4 with external pull-ups to 3.3 V and common ground |
 | TFT | SCK RB8, MOSI RB9, CS RB10, DC RB11, RESET RB12 |
 | Audio | OC1 on RP7, Timer2 PWM and Timer3 samples |
 | Programmer | PGx1 |
 
 Open SpaceDuel24.X with XC16 2.10 and PIC24F-GA-GB_DFP 1.11.479. Select the programmer for hardware. Include exactly one main, configuration unit and Timer1 ISR. Clean and build after changing flags or game.h.
 
-## Basic example
+## Basic examples
+
+[Build and test all three examples](library/README.md#basic-examples). Push the stick shaft down to close SW. The board has no separate fire buttons.
 
 [Panel check](../examples/display/panel_check.c) replaces code/app/main.c in a separate project copy. Keep the other production modules. Expect a centered red square on white. Inspect panel_fault in the debugger. Zero only means no SPI timeout. Verify the actual pixels visually.
 

@@ -75,7 +75,7 @@ SpaceDuel24 combines a joystick interface, an SPI display driver and a four-voic
 \subsection{Reading guide}
 {\small\begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule Section & Where to start\\\midrule
-Program flow & Page \pageref{flow}. Follow a button press from ADC polling through the next frame.\\
+Program flow & Page \pageref{flow}. Follow a joystick press from digital polling through the next frame.\\
 Basic examples & Page \pageref{basic}. Bring up a single peripheral and check the expected output.\\
 Advanced examples & Pages \pageref{advanced}--\pageref{diagnostics}. Run the game, exercise optional interfaces and reproduce the host checks.\\
 API reference & Page \pageref{api} onward. Signatures, arguments, results and a call site for each public function.\\
@@ -93,7 +93,7 @@ Keep the \code{code/} folder beside the project. The production target contains 
 
 \newpage
 \section{Program flow}\label{flow}
-\subsection{From a button press to a frame}
+\subsection{From a joystick press to a frame}
 \textbf{Startup.} Configure the clock and Timer1, route the TFT pins and initialize SPI1, the panel and renderer. Route OC1 and start audio if available. The game can continue without sound. Register the foreground service callback only after setup.
 
 \textbf{Calibration.} Keep both sticks centered during the default 64-sample average. Read AN0/AN1 for P1 and AN4/AN5 for P2. The default dead zone spans eight counts on either side of center. Both controls must report ready before play begins.
@@ -116,8 +116,26 @@ The elapsed time is the unsigned 16-bit difference between the current tick and 
 
 \newpage
 \section{Basic hardware examples}\label{basic}
+Each example isolates one output or input. Build one at a time. The three programs use the same board clock and keep the production game intact on disk.
+
+\subsection{Build a standalone example}
+In MPLAB X, create a separate standalone project for the PIC24FJ64GA002 with XC16 2.10 and the PIC24F-GA-GB 1.11.479 device pack. Use Add Existing Item to reference files in place so their relative includes resolve. Start each project with these four files:
+\begin{lstlisting}[numbers=none]
+code/board/board.c         code/board/config_bits.c
+code/drivers/adc.c         code/joystick/joystick.c
+\end{lstlisting}
+The shared board object calls the ADC and joystick drivers even when the example only uses the clock. Add exactly one row below. Paths start at the repository root.
+{\small\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule Project & Additional sources\\\midrule
+Panel & \code{examples/display/panel_check.c}\newline
+\code{code/drivers/spi.c} and \code{code/display/st7796.c}\\
+Sticks & \code{examples/joystick/main.c}\\
+Tone & \code{examples/audio/tone_check.c} and \code{code/audio/audio.c}\\\bottomrule
+\end{tabularx}}
+Use Clean and Build with the default device linker script. Keep the game main, audio demo, host mocks and test defines out of these projects. A successful link creates a separate image. Programming that image replaces the game on the target. Save the working production HEX before a bench run.
+
 \subsection{Draw a reference square}
-Use \code{examples/display/panel_check.c} as the only entry point in a separate target. Include \code{board.c}, \code{config_bits.c}, \code{adc.c}, \code{joystick.c}, \code{spi.c} and \code{st7796.c} from their production folders. The board object references the input adapter even for a panel-only test.
+Connect SCK, MOSI, CS, DC and RESET to RB8 through RB12 in order. Use the module supply and common ground shown in Hardware.pdf. The panel example runs these calls once.
 \begin{lstlisting}
 board_clock_init();
 Siqi_PinsInit();
@@ -127,20 +145,33 @@ Siqi_ST7796_FillScreen(0xFFFFu);
 Siqi_ST7796_FillRect(136, 216, 48, 48, 0xF800u);
 panel_fault = Siqi_SPI_HasError();
 \end{lstlisting}
-A centered red square should appear on white. Its top-left corner is $((320-48)/2,(480-48)/2)$. A zero fault flag indicates no detected SPI timeout. Inspect the panel to confirm the visible result.
+Expect a red square on white with 136 pixels on either side and 216 pixels above and below. A zero fault flag indicates no detected SPI timeout. Check the visible result separately.
 
-\subsection{Read two sticks}
-Use \code{examples/joystick/main.c} with the same board, configuration, ADC and joystick sources. This standalone example polls at 1 ms. In the debugger inspect \code{player1Input} and \code{player2Input} at the marked breakpoint. Check the raw counts first, then signed motion and the pending press count. A held switch should not create repeated presses.
-
+\newpage
+\subsection{Read both sticks and their built-in switches}
+Use 3.3~V and common ground. Each joystick provides two analog axes and a built-in push switch labeled SW. Press the stick shaft down to fire. The prototype uses no separate pushbuttons.
+{\small\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule Signal & P1 & P2\\\midrule
+VRx, VRy & AN0, AN1 (pins 2, 3) & AN4, AN5 (pins 6, 7)\\
+SW & RB4 (pin 11) & RA4 (pin 12)\\\bottomrule
+\end{tabularx}}
+Each SW input has its own pull-up to 3.3~V. Pressing the stick connects SW to ground. The firmware samples SW as a digital input independently of the axis conversions.
+\begin{enumerate}
+\item Start the debugger with both sticks centered and released. Let at least 64 successful updates complete before pausing at the Watch breakpoint in \code{examples/joystick/main.c}.
+\item Inspect \code{player1Input} and \code{player2Input}. Both should report \code{ready}, zero motion at rest and \code{fireRaw} equal to one. Check that \code{inputError} is zero.
+\item Move each axis separately. Resume between observations. Confirm that the corresponding raw count and signed motion change.
+\item Hold P1 down for more than 20~ms of running time. Expect a low \code{fireRaw} and one new pending event. Set \code{consumeP1Fire} to one, continue while holding and check that the queue stays empty. Release for more than 20~ms and press again. Repeat for P2 using \code{consumeP2Fire}.
+\end{enumerate}
 \subsection{Play one tone}
-In a separate target with the board, configuration, input dependencies and \code{audio.c}, call the following after clock initialization. Keep the foreground alive while Timer3 runs.
+Use the OC1 output on RB7 (pin 16) with the filter, LM386N and speakers in Hardware.pdf. The separate tone example starts the clock and requests one note.
 \begin{lstlisting}
-if (board_audio_pin_init() && audio_init(BOARD_FCY_HZ))
-    (void)audio_play_tone(440u, 1000u);
-for (;;) { }
+board_clock_init();
+tone_started = board_audio_pin_init() && audio_init(BOARD_FCY_HZ)
+               && audio_play_tone(440u, 1000u);
 \end{lstlisting}
-Expect one second of 440 Hz audio followed by silence. The standalone audio demo already embeds its own implementation. Do not link a second copy of the mixer into that demo.
+Run without breakpoints during playback. Expect one second of 440~Hz audio followed by silence. Reset to repeat. If \code{tone_started} is true but no sound is audible, check the PWM output and amplifier path. The longer \code{audio_demo.c} contains its own mixer and belongs in a different project.
 
+See the basic example results in Validation.pdf for automated checks and the separate bench procedure.
 \newpage
 \section{Advanced examples}\label{advanced}
 \subsection{Integrate the three libraries}
@@ -168,7 +199,7 @@ while (1)
 
 \textbf{Rendering.} The view copies the two player states and all shot slots, including inactive gaps. A display callback can safely advance the live match while the renderer uses that snapshot.
 
-\note{\textbf{End of round.} Four hits defeat a player. A simultaneous defeat or 30-second timeout gives PEACE. Release both buttons after the result is visible. Then hold both. Restart is enabled one second after the result appears. The presses need not be simultaneous. The restart clears pending fire before the next clock starts.}
+\note{\textbf{End of round.} Four hits defeat a player. A simultaneous defeat or 30-second timeout gives PEACE. Release both SW switches after the result is visible. Then hold both. Restart is enabled one second after the result appears. The presses need not be simultaneous. The restart clears pending fire before the next clock starts.}
 
 \newpage
 \subsection{Peripheral diagnostics}

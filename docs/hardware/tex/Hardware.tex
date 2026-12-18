@@ -69,14 +69,14 @@
 \endgroup
 \clearpage
 \section{Hardware and wiring}
-The PIC24 reads four analog axes and two switches, drives a portrait TFT over SPI1 and sends one PWM audio stream to an amplifier. The component names below identify the prototype used for the course demonstration.
+The PIC24 reads four analog axes and the two built-in joystick switches, drives a portrait TFT over SPI1 and sends one PWM audio stream to an amplifier. The component names below identify the prototype used for the course demonstration.
 
 \subsection{Parts and references}
 {\small\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}cY@{}}
 \toprule Part & Qty & Identification and source\\\midrule
 Controller & 1 & \href{https://www.microchip.com/en-us/product/PIC24FJ64GA002}{PIC24FJ64GA002}, 28-pin SPDIP. \href{https://ww1.microchip.com/downloads/en/DeviceDoc/39881e.pdf}{Microchip family data sheet}.\\
 Display & 1 & \href{https://www.amazon.com/dp/B0CKRJ81B5}{Hosyond 4.0-inch SPI TFT, B0CKRJ81B5}. The \href{https://www.lcdwiki.com/res/MSP4021/ST7796S-Sitronix.pdf}{Sitronix ST7796S} drives a $320\times480$ RGB565 display. Touch and SD functions are unused.\\
-Joysticks & 2 & \href{https://diyables.io/products/joystick}{DIYables DIY-DIY-JOYSTICK-V2-2}, one \href{https://www.amazon.com/dp/B0DQ37P5RQ}{two-pack, B0DQ37P5RQ}. Each stick supplies X, Y and an active-low push switch.\\
+Joysticks & 2 & \href{https://diyables.io/products/joystick}{DIYables DIY-DIY-JOYSTICK-V2-2}, one \href{https://www.amazon.com/dp/B0DQ37P5RQ}{two-pack, B0DQ37P5RQ}. Each stick supplies X, Y and a built-in active-low SW contact.\\
 Amplifier & 1 & \href{https://www.ti.com/lit/ds/symlink/lm386.pdf}{Texas Instruments LM386N}. The board feeds the filtered PWM signal into the amplifier.\\
 Speakers & 2 & EE 2361 lab kit, \code{ELSPKR80HM23MMPCPIN01}. Each is $8\,\Omega$, 23 mm, PCB-pin. The documented parallel connection presents a nominal $4\,\Omega$ load.\\
 Programmer & 1 & MPLAB Snap, connected through the PGx1 programming pair.\\\bottomrule
@@ -94,14 +94,14 @@ The display listing gives the landscape resolution. The game addresses columns 0
 \toprule Physical pin & Signal & Connection and purpose\\\midrule
 2, 3 & AN0, AN1 & P1 horizontal and vertical voltages\\
 6, 7 & AN4, AN5 & P2 horizontal and vertical voltages\\
-11, 12 & RB4, RA4 & P1 and P2 fire, respectively. Each switch pulls its input low with a separate pull-up to 3.3 V.\\
+11, 12 & RB4, RA4 & P1 and P2 joystick SW, respectively. Each has a pull-up to 3.3 V. Pressing the stick grounds SW.\\
 4, 5 & PGED1, PGEC1 & Reserved for programming and debugging\\
 16 & RB7 / RP7 & OC1 PWM to the audio filter\\
 17, 18 & RP8, RP9 & TFT clock and MOSI, respectively\\
 21, 22, 23 & RB10--RB12 & TFT chip select, data/command and reset\\\bottomrule
 \end{tabularx}}
 \subsection{Shared peripherals}
-Both sticks use 3.3 V and the common ground. The TFT pin setup makes RB12 digital without disabling the four joystick channels. The two PPS updates preserve each other's mappings. Configuration bits allow repeated PPS changes.
+Both sticks use 3.3 V and common ground. No separate fire buttons are installed. The TFT pin setup makes RB12 digital without disabling the four joystick channels. The two PPS updates preserve each other's mappings. Configuration bits allow repeated PPS changes.
 
 {\small\begin{tabularx}{\linewidth}{@{}llY@{}}
 \toprule Resource & Nominal rate & Role\\\midrule
