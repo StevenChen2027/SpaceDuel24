@@ -9,7 +9,7 @@ Run `python tests/app/run.py` from the repository with Python 3 and GCC on PATH.
 | Rules and audio | Passed with GCC 9.5.0 C99, -Wall -Wextra -Werror. Includes full pool, simultaneous knockout, reset, both winners, wrap, timeout, gain and priority. |
 | Panel slots and lettering | Passed in three background modes times two HUD modes. Checks sparse and full arrays, cleanup, every rotated PEACE pixel including four gaps, and ten fireworks updates. |
 | Foreground integration | Passed in the same six modes. Simulated ADC, time and LCD with real game, view, controller, renderer and host mixer. Starts near rollover, reaches PEACE, releases and restarts, then wins with four hits. Synthetic time does not measure latency. |
-| [Three basic examples](library/README.md#basic-examples) | Host syntax checks and all three GCC tests passed. XC16 startup blocked by Windows error 623. Standalone boards not tested. |
+| [Three basic examples](library/README.md#basic-examples) | Host syntax checks and all three GCC tests passed. Two desktop XC16 builds produced [identical ELF files](validation/media/xc16-basic.txt) for each example. Standalone board tests remain open. |
 | Firmware | The [628f40f build record](validation/README.md) documents the production image and all ten passing team-reported hardware checks. |
 
 ## Board acceptance

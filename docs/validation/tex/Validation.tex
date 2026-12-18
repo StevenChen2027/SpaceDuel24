@@ -189,14 +189,14 @@ Tone & The mixer produced $440\pm2$ rising midpoint crossings in 12,500 samples,
 The separate application suite passed all 14 cases. These checks measure software behavior. They do not measure LCD output, switch voltages or speaker frequency.
 
 \subsection{Target build and bench coverage}
-The local XC16 2.10 process stopped at launch with Windows DLL relocation error 623. Standalone PIC24 compilation and linking remain unverified. The ten integrated checks in Section~\ref{sheet} used the game image. No standalone image was programmed for this run.
+Two Windows desktop builds of \code{2396601} compiled and linked all three examples for the PIC24FJ64GA002 with XC16 2.10 and device pack 1.11.479. The ELF files matched byte for byte between runs. The linker reported that a smaller data model would suffice. The log and SHA-256 values are in \code{docs/validation/media/xc16-basic.txt}.
 
-\captionof{table}{Optional standalone bench record. Use the source sets in Library.pdf.}
-{\small\begin{tabularx}{\linewidth}{@{}lYl@{}}
-\toprule Test & Evidence to retain after a successful target build & Board status\\\midrule
-Panel & Photograph the full display and record \code{panel_fault}. & Not run\\
-Sticks & Capture Watch values at rest, during a held SW press and after release and repress for both players. & Not run\\
-Tone & Record the isolated tone and silence, or measure the filtered output frequency and duration. & Not run\\\bottomrule
+\captionof{table}{PIC24 linker totals in bytes and standalone board coverage.}
+{\small\begin{tabularx}{\linewidth}{@{}lrrlY@{}}
+\toprule Example & Program & Data & Link & Standalone board run\\\midrule
+Panel & 6,840 & 8 & Pass & Not run\\
+Sticks & 5,571 & 186 & Pass & Not run\\
+Tone & 8,868 & 122 & Pass & Not run\\\bottomrule
 \end{tabularx}}
-Save each build log with the revision and tool versions. Restore the game image after testing and verify startup with both sticks centered.
+Use \code{tests/basic/Check-XC16.cmd} to rebuild without programming the board. The ten checks in Section~\ref{sheet} used the integrated game. For separate bench tests, capture the square and SPI flag, both joystick Watch snapshots during press and release, and the tone followed by silence.
 \end{document}

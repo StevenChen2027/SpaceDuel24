@@ -18,13 +18,17 @@ See [Library.pdf, pages 4-5](tex/Library.pdf) for the exact MPLAB X file sets an
 
 From the repository root with Python 3 and GCC on PATH, run `python tests/basic/run.py`. Each case checks the original entry point with host headers, then links and runs a test harness with the actual peripheral software and mocked hardware. Keep tests/basic/mock, BASIC_HOST_TEST and AUDIO_HOST_TEST out of all target projects.
 
-To compile and link all three PIC24 examples from PowerShell with XC16 2.10, choose a new output directory and run the following command. This uses the compiler's bundled device support. Use the MPLAB X instructions for the project device pack.
+### Build all three PIC24 images on Windows
 
-```powershell
-python tests/basic/run.py --xc16 "C:\Program Files\Microchip\xc16\v2.10\bin" --out ..\BasicXC16
-```
+Run [Check-XC16.cmd](../../tests/basic/Check-XC16.cmd) from Windows Explorer or enter the following in PowerShell at the repository root.
 
-Expect three PASS XC16 link messages and panel.elf, sticks.elf and tone.elf. The script does not program a board. On this Windows host XC16 stopped before compilation with DLL relocation error 623. The automated host checks passed. Standalone PIC24 linking and physical observations remain unverified. Use [Validation.pdf, page 7](../validation/tex/Validation.pdf) to plan a bench run.
+~~~powershell
+.\tests\basic\Check-XC16.cmd --batch
+~~~
+
+This uses XC16 2.10 and the MPLAB X 6.35 PIC24F-GA-GB device pack 1.11.479 under Program Files. Adjust CC and DFP if the installation paths differ. The script prints the new output folder under TEMP. It saves build.txt and three executables (panel.elf, sticks.elf and tone.elf) without programming a board. Expect three PASS XC16 link lines and a final summary.
+
+The [recorded run](../validation/media/xc16-basic.txt) used the same commands from a desktop launcher with different input and output directories. Both desktop builds succeeded. A restricted automation session returned Windows error 623 even for the compiler version check. The Python --xc16 option uses bundled device support and was not the path tested here. See [Validation.pdf, page 7](../validation/tex/Validation.pdf) for target memory use and outstanding bench observations.
 
 ## Advanced examples
 
