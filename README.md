@@ -6,7 +6,7 @@ Each 30-second round starts after both joysticks calibrate. Player 1 controls th
 
 To play again, release both switches after the result appears. Then hold both switches. Play resumes once the result has been visible for one second and both switches are down. The presses can occur at different times.
 
-[Library manual](docs/library/tex/Library.pdf) | [Hardware guide](docs/hardware/tex/Hardware.pdf) | [Hardware test results](docs/validation/tex/Validation.pdf) | [Basic tests, examples and LaTeX](docs/library/README.md)
+[Library manual](docs/library/tex/Library.pdf) | [Hardware guide](docs/hardware/tex/Hardware.pdf) | [Hardware test results](Submission/Documentation/Appendices/Validation.pdf) | [Basic tests, examples and LaTeX](docs/library/README.md)
 
 [Wiring diagrams](docs/resources.md#wiring-diagrams) · [Audio library](docs/audio/README.md) · [Build and test results](docs/testing.md#integrated-game-validation)
 

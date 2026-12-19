@@ -28,11 +28,11 @@ Run [Check-XC16.cmd](../../tests/basic/Check-XC16.cmd) from Windows Explorer or 
 
 This uses XC16 2.10 and the MPLAB X 6.35 PIC24F-GA-GB device pack 1.11.479 under Program Files. Adjust CC and DFP if the installation paths differ. The script prints the new output folder under TEMP. It saves build.txt and three executables (panel.elf, sticks.elf and tone.elf) without programming a board. Expect three PASS XC16 link lines and a final summary.
 
-The [recorded run](../validation/media/xc16-basic.txt) used the same commands from a desktop launcher with different input and output directories. Both desktop builds succeeded. A restricted automation session returned Windows error 623 even for the compiler version check. The Python --xc16 option uses bundled device support and was not the path tested here. See [Validation.pdf, page 7](../validation/tex/Validation.pdf) for target memory use and outstanding bench observations.
+The [recorded run](../validation/media/xc16-basic.txt) used the same commands from a desktop launcher with different input and output directories. Both desktop builds succeeded. A restricted automation session returned Windows error 623 even for the compiler version check. The Python --xc16 option uses bundled device support and was not the path tested here. See [Validation.pdf, page 7](../../Submission/Documentation/Appendices/Validation.pdf) for target memory use and outstanding bench observations.
 
 ## Advanced examples
 
-[Verification results and call sites](../validation/tex/Validation.pdf) appear on pages 8-10. The [interactive source index](../validation/coverage.md) links each API to one caller. Run `python tests/advanced/coverage.py` to verify the index. After reviewing changes, use `--write` to refresh both matrix files and recompile Validation.tex. The check scans the current header format and example calls, without measuring runtime execution.
+[Verification results and call sites](../../Submission/Documentation/Appendices/Validation.pdf) appear on pages 8-10. The [interactive source index](../validation/coverage.md) links each API to one caller. Run `python tests/advanced/coverage.py` to verify the index. After reviewing changes, use `--write` to refresh both matrix files and recompile Validation.tex. The check scans the current header format and example calls, without measuring runtime execution.
 
 Run [Check-Advanced.cmd](../../tests/advanced/Check-Advanced.cmd) on Windows with the same XC16 and device pack as the basic checks. The printed TEMP directory contains diagnostics.elf and build.txt. The [desktop build](../validation/media/xc16-advanced.txt) used identical compiler arguments and different input and output folders. Neither script programs the board.
 
@@ -43,4 +43,4 @@ Run [Check-Advanced.cmd](../../tests/advanced/Check-Advanced.cmd) on Windows wit
 
 ## Rebuild the manuals
 
-Keep the repository layout for the two PNG wiring figures. In each tex directory run pdflatex twice on the local .tex file. Use the generated PDF alongside its source. The validation report includes the integrated board results on page 3 and the standalone checks on page 7.
+Keep the repository layout for the wiring diagrams and prototype photos. In each tex directory run pdflatex twice on the local .tex file. Keep local builds separate from the original validation report in the submission appendix. The validation report includes the integrated board results on page 3 and the standalone checks on page 7.

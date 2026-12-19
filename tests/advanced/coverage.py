@@ -40,7 +40,7 @@ groups = [
 md = ["# Public API coverage matrix", "",
       "One direct call per function, checked against the example listed in Library.pdf. "
       "Line numbers refer to this checkout. This is source coverage, not execution coverage. "
-      "audio_test_sample is host-only. See [Validation.pdf](tex/Validation.pdf) for results.", "",
+      "audio_test_sample is host-only. See [Validation.pdf](../../Submission/Documentation/Appendices/Validation.pdf) for results.", "",
       "| Header | Function | Example and line |", "|---|---|---|"]
 tex = []
 for i, group in enumerate(groups):

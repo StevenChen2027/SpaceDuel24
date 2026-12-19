@@ -1,6 +1,6 @@
 # Hardware validation, 17 December 2026
 
-[Completed hardware test record](tex/Validation.pdf) | [LaTeX source](tex/Validation.tex)
+[Completed hardware test record](../../Submission/Documentation/Appendices/Validation.pdf) | [LaTeX source](tex/Validation.tex)
 
 ## Production build 628f40f
 
@@ -33,11 +33,11 @@ The 14 host cases in tests/app/run.py and the supplemental input trace passed. T
 | 02 | Move both players | Each ship remained in its assigned half. |
 | 03 | Hold and tap | One shot per press. Repeated taps consumed energy and energy recovered. |
 | 04 | Opposing shots | Both disappeared with a spark and left no visible residue. |
-| 05 | Four P1 hits | [P1 won](media/p1.jpg). |
-| 06 | Four P2 hits | [P2 won](media/p2.jpg). |
-| 07 | Timed draw | [PEACE](media/peace.jpg) after approximately 30.38 s by hand. |
+| 05 | Four P1 hits | [P1 won](../../Submission/Documentation/Photos/Player-1-Victory.jpg). |
+| 06 | Four P2 hits | [P2 won](../../Submission/Documentation/Photos/Player-2-Victory.jpg). |
+| 07 | Timed draw | [PEACE](../../Submission/Documentation/Photos/Timeout-Result.jpg) after approximately 30.38 s by hand. |
 | 08 | Restart | Holding both switches on the result screen started a fresh round without a stray shot. |
-| 09 | [Joint play](media/players.jpg) | Music and effects continued during movement, shots and [display updates](media/battle.jpg). |
+| 09 | [Joint play](../../Submission/Documentation/Photos/Multiplayer-Test.jpg) | Music and effects continued during movement, shots and [display updates](../../Submission/Documentation/Photos/Active-Gameplay.jpg). |
 
 The firmware checks for both switches released once on the result screen, then both held at least one second after the result appeared. The players can press at different times. The single stopwatch observation was about 0.38 s above the target. It does not measure clock error.
 
