@@ -1,5 +1,11 @@
 # Code contributions and AI use
 
+## Prior work and original contributions
+
+The proposal compared two common game designs. In [two-player Arduino Pong](https://projecthub.arduino.cc/bruno_opaiva/pong-game-for-2-players-2e30f5), each paddle moves along one axis. [Rob Cai's Arduino shooter](https://blog.arduino.cc/2022/07/06/this-small-space-invaders-game-runs-on-an-arduino-nano-with-a-salvaged-crt-display/) uses separate buttons for movement and firing. Space Duel 24 gives each player a two-axis joystick with a built-in fire switch. Both ships can move and fire at the same time.
+
+[Voja Antonic's PIC24 console](https://hackaday.io/project/5574-single-chip-game-console) mixes five audio channels with a resistor network. Space Duel 24 mixes four voices in software on the PIC24FJ64GA002 and drives one PWM pin. Two slots handle simultaneous effects while the melody and bass continue. The mixer lowers the music during effects and limits peaks.
+
 ## Audio — Justin Xu
 
 ### Independently written code
@@ -26,3 +32,7 @@ Codex checked formatting, clarified variable names and refined the English comme
 
 - [Microchip PIC24FJ64GA002 data sheet](https://ww1.microchip.com/downloads/en/DeviceDoc/39881e.pdf) for timer operation, peripheral pin selection and output compare.
 - [Texas Instruments LM386 data sheet](https://www.ti.com/lit/ds/symlink/lm386.pdf) for amplifier wiring and power supply requirements.
+
+## Circuit diagrams
+
+OpenAI Codex generated the [system schematic](Schematics/System-Schematic.png) and [wiring diagram](Schematics/System-Wiring.png) using Fritzing. The team supplied the component values, pin assignments and wiring details. Team members assembled the circuit and tested it on the physical board.
