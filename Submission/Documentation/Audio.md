@@ -2,6 +2,8 @@
 
 The PIC24FJ64GA002 mixes a looping melody, bass and two effects on one PWM output. Playback runs in the background. The game can poll the joysticks and refresh the display while the music plays.
 
+[Audio subsystem overview (PDF)](Appendices/Audio-Subsystem.pdf) — Signal flow, memory usage, synthesis, PWM timing and the speaker circuit.
+
 ## Hardware
 
 [System schematic](Schematics/System-Schematic.png) · [Wiring diagram](Schematics/System-Wiring.png)
