@@ -24,10 +24,4 @@ if ($LASTEXITCODE -eq 0) { & $test }
 
 After a driver change, run `python tests/audio/generate_demo.py` to refresh the standalone source. Compile that file alone in a separate XC16 project for the PIC24FJ64GA002. Run `python tests/audio/render_wav.py` to save the loop as `../local-audio/audio_demo_8.35s.wav`.
 
-For a new 9.5 s comparison, install Python, GCC and LTspice, then run the following commands from the repository root. The workflow uses averaged PWM for the full sequence and a separate switching test for the carrier. It writes results to `../local-audio` and `../Report`. The exported plots use Matplotlib and may differ in style from the published figures.
-
-```powershell
-python -m venv ../local-audio/.venv
-../local-audio/.venv/Scripts/python.exe -m pip install -r tools/audio/requirements.txt
-./tools/audio/Run_Audio.ps1
-```
+To reproduce the 9.5 s comparison, use the [archived workflow](https://github.com/humgzan/SpaceDuel24/blob/adbe27ffaaf9e0173c620b6f22fca3ccfdd5fe77/docs/audio/examples.md#test-the-current-mixer) with its [matching sources](https://github.com/humgzan/SpaceDuel24/tree/adbe27ffaaf9e0173c620b6f22fca3ccfdd5fe77). The audio development branch also retains the [LTspice tools](https://github.com/humgzan/SpaceDuel24/tree/xu/audio/tools/audio).
