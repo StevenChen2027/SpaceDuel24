@@ -1,5 +1,11 @@
 # Code contributions and AI use
 
+## Prior work and original contributions
+
+The proposal compared two common game designs. In [two-player Arduino Pong](https://projecthub.arduino.cc/bruno_opaiva/pong-game-for-2-players-2e30f5), each paddle moves along one axis. [Rob Cai's Arduino shooter](https://blog.arduino.cc/2022/07/06/this-small-space-invaders-game-runs-on-an-arduino-nano-with-a-salvaged-crt-display/) uses separate buttons for movement and firing. Space Duel 24 gives each player a two-axis joystick with a built-in fire switch. Both ships can move and fire at the same time.
+
+[Voja Antonic's PIC24 console](https://hackaday.io/project/5574-single-chip-game-console) mixes five audio channels with a resistor network. Space Duel 24 mixes four voices in software on the PIC24FJ64GA002 and drives one PWM pin. Two slots handle simultaneous effects while the melody and bass continue. The mixer lowers the music during effects and limits peaks.
+
 ## Audio — Justin Xu
 
 ### Independently written code

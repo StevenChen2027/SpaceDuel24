@@ -10,7 +10,7 @@ The PIC24FJ64GA002 mixes a looping melody, bass and two effects on one PWM outpu
 
 The [PIC24FJ64GA002](https://ww1.microchip.com/downloads/en/DeviceDoc/39881e.pdf) runs at a 16 MHz instruction clock. Route OC1 to RB7/RP7, pin 16 on the 28-pin package. Timer2 generates 62.5 kHz PWM. Timer3 updates the duty cycle every 80 µs at interrupt priority 3.
 
-The filter and input divider feed a 5 V [LM386N](https://www.ti.com/lit/ds/symlink/lm386.pdf) amplifier. Its output drives two parallel 8 Ω speakers through a 220 µF capacitor. The amplifier and controller share ground.
+The filter and input divider feed a 5 V [LM386N](https://www.ti.com/lit/ds/symlink/lm386.pdf) amplifier. A 220 µF capacitor couples the output to two 23 mm PCB-pin speakers (EE 2361 lab kit part number `ELSPKR80HM23MMPCPIN01`). Each speaker is rated at 8 Ω. Wiring them in parallel gives a nominal 4 Ω load. The amplifier and controller share ground.
 
 ## Run the examples
 
