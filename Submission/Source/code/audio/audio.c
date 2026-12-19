@@ -8,7 +8,7 @@
  * EE 2361, Fall 2026, Final Project
  *
  * The team tested the hardware, selected the timers and tuned the levels.
- * Independent code: [pending team confirmation].
+ * Justin Xu wrote the original timer setup and playback controls.
  * OpenAI Codex assisted with synthesis, refactoring and comments.
  *
  * Reference: Microchip PIC24FJ64GA002 data sheet, DS39881E.
