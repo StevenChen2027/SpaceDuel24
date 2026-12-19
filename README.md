@@ -1,76 +1,56 @@
 # Space Duel 24
 
-Space Duel 24 is a two-player arcade game running on the PIC24FJ64GA002. Each player uses a joystick to move within their half of the field and fires projectiles at the other player.
+**[Siqi Chen](https://github.com/StevenChen2027) · Display driver and graphics rendering**  
+University of Minnesota · EE 2361 · Four-person embedded systems project
 
-Each 30-second round starts after both joysticks calibrate. Player 1 controls the lower ship and player 2 controls the upper ship. Press down on the joystick shaft to fire using its built-in SW contact. There are no separate fire buttons. Each hit removes one of four hearts. A timeout or simultaneous elimination displays **PEACE** vertically in the center of the screen.
+Two players face each other across one LCD. Each steers with a joystick and presses the shaft to fire. Four hits end a match. If both ships survive for 30 seconds, the screen fills with fireworks.
 
-To play again, release both switches after the result appears. Then hold both switches. Play resumes once the result has been visible for one second and both switches are down. The presses can occur at different times.
+[My display contribution](https://github.com/humgzan/SpaceDuel24/pull/10) · [Integrated firmware](code) · [Hardware testing](docs/validation/tex/Validation.pdf)
 
-[Library manual](docs/library/tex/Library.pdf) | [Hardware guide](docs/hardware/tex/Hardware.pdf) | [Hardware test results](docs/validation/tex/Validation.pdf) | [Basic tests, examples and LaTeX](docs/library/README.md)
+![Two players using the joystick controls on our breadboard prototype](docs/play.jpg)
 
-[Wiring diagrams](docs/resources.md#wiring-diagrams) · [Audio library](docs/audio/README.md) · [Build and test results](docs/testing.md#integrated-game-validation)
+## How I fit a 320 × 480 game into 8 KiB of RAM
 
-[Examples and flow](docs/interfaces.md) | [Release checks](docs/release.md) | [Authorship and sources](docs/contributions.md)
+A full RGB565 frame takes **300 KiB** (320 × 480 × 2 bytes), or 37.5 times the RAM on our PIC24FJ64GA002. I used the ST7796S controller’s own display memory to keep the image on screen. The PIC24 tracks the previous and current scene.
 
-## 1. Project documents
+Consider a ship flying across a cloud. Painting the old ship’s rectangle blue would erase part of the cloud and could wipe out a nearby shot. My renderer rebuilds the affected area from the objects in each scene, one short row at a time.
 
-Read these documents before adding or changing a module.
+- **Compare.** Two 48-pixel RGB565 buffers use **192 bytes** together. They hold the old and new colors for a section of a row.
+- **Transfer.** The renderer skips identical pixels and groups adjacent changes of the same color into one SPI write window.
+- **Restore.** As the ship moves, the cloud reappears and any active shot stays visible. The renderer tracks eight shot slots per player, including gaps in the slot list.
 
-| Document | What it explains | When to use it |
-| --- | --- | --- |
-| [Software Library Reference](docs/api.md) | Program flow, public functions, inputs and return values. | When reusing a module or tracing an event. |
-| [Audio Library](docs/audio/README.md) | Wiring, all public functions and two complete PIC24 examples. | When reusing the mixer or testing the speakers. |
-| [Software Architecture](docs/architecture.md) | The purpose of each directory and file, the boundaries between modules, and the categories of interfaces they provide. | Before writing code or deciding where a function belongs. |
-| [Hardware Resources](docs/resources.md) | Chip pins, peripheral assignments, timers, interrupts, and memory and timing budgets. | Before changing wiring, peripheral settings, or hardware resources. |
-| [Testing](docs/testing.md) | Test steps, expected results, and the template for recording actual results. | Before integration and when preparing a pull request. |
+The tradeoff is CPU time. Comparing pixels costs work on the PIC24, and large changes still take time to transmit over synchronous SPI.
 
-Public function declarations belong in the corresponding `.h` files. Document parameter ranges, units, return values, and event behavior next to those declarations.
+| Live match | Timeout |
+| :---: | :---: |
+| ![Shots crossing a scrolling sky on the ST7796S display](docs/battle.jpg) | ![PEACE with fireworks on the physical display](docs/draw.jpg) |
 
-The [implementation notes](docs/api.md#implementation-and-sources) distinguish hardware work, software assistance and sources.
+## Designing for opposite seats
 
-The application entry point is [main.c](code/app/main.c). [game.c](code/app/game.c) applies the match rules and [view.c](code/app/view.c) captures a consistent frame for the ST7796.
+I rotated the upper player’s result by 180° so each player reads their own outcome upright. For a draw, I turned PEACE sideways and moved the fireworks away from the letters so each animation update leaves the word intact. [See the rotation and spacing fix](https://github.com/humgzan/SpaceDuel24/commit/f7b7c5520120677d4f0e4cb0c2a4e28254ffe88c).
 
-## 2. Repository structure
+<p align="center">
+  <img src="docs/p1.jpg" width="31%" alt="Bottom player wins, upper player loses">
+  <img src="docs/p2.jpg" width="31%" alt="Upper player wins, bottom player loses">
+</p>
 
-All paths below are relative to the repository root.
+## Code walkthrough
 
-| Path | Contents |
+| Implementation | What to look for |
 | --- | --- |
-| `code/app/` | Program entry point and game rules |
-| `code/joystick/` | Joystick calibration, dead zone, sensitivity, and button debounce |
-| `code/display/` | Game rendering, ST7796 operations, and graphics assets |
-| `code/audio/` | Music, sound effects, and playback timing |
-| `code/drivers/` | PIC24 ADC and SPI operations |
-| `code/board/` | Pin definitions, clock, PPS, configuration bits, and shared time base |
-| `SpaceDuel24.X/` | MPLAB X project and shared build settings |
-| `docs/` | API reference, architecture, hardware assignments and test records |
-| `hardware/` | System wiring diagrams and LTspice reference circuits |
+| [Renderer](code/display/renderer.c) | How `commit_scene()` merges affected regions and compares the old and new pixels. |
+| [Game-facing API](code/display/renderer.h) | How `Renderer_DrawFrame()` accepts a snapshot of both players and their shots. |
+| [LCD driver](code/display/st7796.c) | How `Siqi_ST7796_FillRect()` writes a rectangular region. Another project can reuse it for a battery gauge without bringing in the game. |
+| [Hardware guide](docs/hardware/tex/Hardware.pdf) | Board connections, LCD wiring and the assembled prototype. |
 
-Open the repository root in VS Code. Open `SpaceDuel24.X/` in MPLAB X.
+## What we verified
 
-## 3. Setup and team guides
+Our team recorded **10 passing board checks**, including simultaneous movement and firing, shot cancellation, both winners, timeout and restart. The XC16 v2.10 production build used **18,642 bytes of program memory** and **1,516 bytes of static data** for the integrated game. The 192-byte figure above covers only the two temporary comparison buffers.
 
-All setup guides, team policies, and environment documentation are hosted directly on the [Project Wiki](https://github.com/humgzan/SpaceDuel24/wiki).
+[Validation report](docs/validation/tex/Validation.pdf) · [Build and test instructions](docs/testing.md) · [Team README](TEAM_README.md) · [Integrated release review](https://github.com/humgzan/SpaceDuel24/pull/14)
 
-| Guide | Description | Online Wiki Link |
-| --- | --- | --- |
-| **Home** | Overview, reading order, and document hierarchy | [Wiki Home](https://github.com/humgzan/SpaceDuel24/wiki) |
-| **Development Setup** | Git, identity, VS Code extensions, and repository cloning | [Development Setup](https://github.com/humgzan/SpaceDuel24/wiki/Development-Setup) |
-| **Team Workflow** | Branching model, Conventional Commits, PRs, and review rules | [Team Workflow](https://github.com/humgzan/SpaceDuel24/wiki/Team-Workflow) |
-| **Build and Program** | MPLAB X configuration, toolchains, build targets, and flashing | [Build and Program](https://github.com/humgzan/SpaceDuel24/wiki/Build-and-Program) |
-| **FAQ** | Common development troubleshooting and hardware questions | [FAQ](https://github.com/humgzan/SpaceDuel24/wiki/FAQ) |
+## Team and references
 
-## 4. Quick start
+I led the display work. Jason handled game logic and the application, Puze handled joystick input, and Justin handled audio and initial integration. The [team repository](https://github.com/humgzan/SpaceDuel24) records our collaboration and [AI-assisted implementation](docs/contributions.md).
 
-1. Clone the whole repository.
-2. Install XC16 v2.10 and Microchip PIC24F-GA-GB_DFP v1.11.479, which are selected by the current project.
-3. Open the repository root in VS Code.
-4. In MPLAB X, use **File → Open Project** and select `SpaceDuel24.X/`.
-5. Select the default configuration and run **Clean and Build**. The production image is `SpaceDuel24.X/dist/default/production/SpaceDuel24.X.production.hex`.
-6. For a board test, check the [pin map](docs/resources.md#1-chip-pin-allocation), select the connected programmer and use **Make and Program Device**. Keep both sticks centered with the switches released during startup.
-
-The shared project targets the integrated game. The standalone audio and display examples have their own entry points and must be built separately. When adding or moving a source file, use a relative path and commit the shared MPLAB project configuration with the change.
-
-## Maintaining the firmware
-
-Generate the firmware reference with **doxygen Doxyfile.app**. Run **python tests/app/run.py** for the host regressions. Use [standalone targets](docs/interfaces.md#standalone-targets) when testing an individual device. See the [migration and hardware checklist](docs/refactor.md) before flashing this branch.
+I used this hardware reference for the display interface. [4.0-inch SPI Module MSP4020 & MSP4021 User Manual, pp. 4–5](https://www.lcdwiki.com/res/MSP4021/4.0inch_SPI_Module_MSP4020%26MSP4021_User_Manual_EN.pdf).
