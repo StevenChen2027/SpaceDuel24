@@ -26,3 +26,7 @@ Codex checked formatting, clarified variable names and refined the English comme
 
 - [Microchip PIC24FJ64GA002 data sheet](https://ww1.microchip.com/downloads/en/DeviceDoc/39881e.pdf) for timer operation, peripheral pin selection and output compare.
 - [Texas Instruments LM386 data sheet](https://www.ti.com/lit/ds/symlink/lm386.pdf) for amplifier wiring and power supply requirements.
+
+## Circuit diagrams
+
+OpenAI Codex generated the [system schematic](Schematics/System-Schematic.png) and [wiring diagram](Schematics/System-Wiring.png) using Fritzing. The team supplied the component values, pin assignments and wiring details. Team members assembled the circuit and tested it on the physical board.
